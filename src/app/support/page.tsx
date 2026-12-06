@@ -14,43 +14,49 @@ export default function Support() {
       questionEn: 'How do I get started?',
       questionTr: 'Nasıl başlayabilirim?',
       answerEn: 'Simply sign up for an account, configure your business settings, and you\'re ready to start accepting appointments.',
-      answerTr: 'Sadece bir hesap oluşturun, işletme ayarlarınızı yapılandırın ve randevu almaya başlamaya hazırsınız.',
+      answerTr: 'Bir hesap oluşturup işletme ayarlarınızı yaptıktan sonra randevu almaya başlayabilirsiniz.',
     },
     {
       questionEn: 'What payment methods do you accept?',
       questionTr: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?',
-      answerEn: 'We accept all major credit cards, bank transfers, and digital wallets. Payment processing is secure and PCI compliant.',
-      answerTr: 'Tüm ana kredi kartlarını, banka transferlerini ve dijital cüzdanları kabul ederiz. Ödeme işleme güvenli ve PCI uyumludur.',
+      answerEn: 'Online payment is a planned feature and is not available yet.',
+      answerTr: 'Çevrimiçi ödeme planlanan bir özelliktir ve henüz kullanılamamaktadır.',
     },
     {
       questionEn: 'Can I integrate with other tools?',
       questionTr: 'Diğer araçlarla entegre edebilir miyim?',
-      answerEn: 'Yes! AKRAN supports integrations with popular CRM, calendar, and communication tools via API.',
-      answerTr: 'Evet! AKRAN, popüler CRM, takvim ve iletişim araçlarıyla API aracılığıyla entegrasyonu destekler.',
+      answerEn: 'Integrations with calendar and communication tools are planned for later versions.',
+      answerTr: 'Takvim ve iletişim araçlarıyla entegrasyonlar sonraki sürümler için planlanmaktadır.',
     },
     {
       questionEn: 'Is my data secure?',
       questionTr: 'Verilerim güvenli mi?',
-      answerEn: 'Absolutely. We use enterprise-grade SSL encryption, regular security audits, and comply with KVKK and GDPR regulations.',
-      answerTr: 'Elbette. Kurumsal düzeyde SSL şifrelemesi, düzenli güvenlik denetimleri kullanıyor ve KVKK ve GDPR uyumlu oluyoruz.',
+      answerEn: 'Data security is a priority in the design. Encrypted connections and KVKK-compliant data handling are planned for the live system.',
+      answerTr: 'Veri güvenliği tasarımın önceliklerindendir. Canlı sistemde şifreli bağlantı ve KVKK\'ya uygun veri işleme planlanmaktadır.',
     },
   ]
 
+  const [isSent, setIsSent] = useState(false)
+
+  // Proje henüz yayında olmadığı için iletişim bilgisi olarak proje bilgileri gösterilir
   const contactInfo = [
     {
-      titleEn: 'Email Support',
-      titleTr: 'E-posta Desteği',
-      value: 'support@akran.com',
+      titleEn: 'Project Team',
+      titleTr: 'Proje Ekibi',
+      valueEn: 'Mustafa Yancı, Mustafa Ata',
+      valueTr: 'Mustafa Yancı, Mustafa Ata',
     },
     {
-      titleEn: 'Live Chat',
-      titleTr: 'Canlı Sohbet',
-      value: 'Available 24/7',
+      titleEn: 'Advisor',
+      titleTr: 'Danışman',
+      valueEn: 'Fuat Candan',
+      valueTr: 'Fuat Candan',
     },
     {
-      titleEn: 'Phone',
-      titleTr: 'Telefon',
-      value: '+90 (212) 555-0000',
+      titleEn: 'University',
+      titleTr: 'Üniversite',
+      valueEn: 'İstanbul Beykent University, Computer Engineering',
+      valueTr: 'İstanbul Beykent Üniversitesi, Bilgisayar Mühendisliği',
     },
   ]
 
@@ -61,13 +67,13 @@ export default function Support() {
       {/* Hero */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl sm:text-6xl font-bold text-gray-900 mb-4">
-            {language === 'en' ? 'Help & Support' : 'Yardım & Destek'}
+          <h1 className="text-4xl sm:text-6xl font-bold text-gray-900 mb-4">
+            {language === 'en' ? 'Help & Support' : 'Yardım ve Destek'}
           </h1>
           <p className="text-xl text-gray-600">
             {language === 'en'
-              ? 'We\'re here to help you succeed'
-              : 'Başarılı olmanıza yardımcı olmak için buradayız'}
+              ? 'Frequently asked questions and project information'
+              : 'Sık sorulan sorular ve proje bilgileri'}
           </p>
         </div>
       </section>
@@ -85,7 +91,7 @@ export default function Support() {
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              {language === 'en' ? 'FAQ' : 'S.S.S'}
+              {language === 'en' ? 'FAQ' : 'SSS'}
             </button>
             <button
               onClick={() => setActiveTab('contact')}
@@ -126,20 +132,28 @@ export default function Support() {
                       {language === 'en' ? info.titleEn : info.titleTr}
                     </h4>
                     <p className="text-akran-600 font-semibold">
-                      {info.value}
+                      {language === 'en' ? info.valueEn : info.valueTr}
                     </p>
                   </div>
                 ))}
               </div>
 
               {/* Contact Form */}
-              <form className="space-y-4">
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  // Demo form: mesaj bir sunucuya gönderilmez
+                  e.preventDefault()
+                  setIsSent(true)
+                }}
+              >
                 <div>
                   <label className="block text-sm font-semibold text-gray-900 mb-2">
                     {language === 'en' ? 'Name' : 'Ad'}
                   </label>
                   <input
                     type="text"
+                    required
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-akran-500"
                   />
                 </div>
@@ -149,6 +163,7 @@ export default function Support() {
                   </label>
                   <input
                     type="email"
+                    required
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-akran-500"
                   />
                 </div>
@@ -158,6 +173,7 @@ export default function Support() {
                   </label>
                   <textarea
                     rows={4}
+                    required
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-akran-500"
                   />
                 </div>
@@ -167,6 +183,13 @@ export default function Support() {
                 >
                   {language === 'en' ? 'Send Message' : 'Mesaj Gönder'}
                 </button>
+                {isSent && (
+                  <p className="text-sm text-akran-700">
+                    {language === 'en'
+                      ? 'Thank you! This is a demo form, so the message was not sent.'
+                      : 'Teşekkürler! Bu bir demo formdur, mesaj gönderilmedi.'}
+                  </p>
+                )}
               </form>
             </div>
           )}
