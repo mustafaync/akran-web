@@ -61,11 +61,19 @@ export function Navbar() {
           {/* Language Switcher and Login */}
           <div className="flex items-center gap-1 sm:gap-4 flex-shrink-0">
             <Link
-              href="/login/"
+              href={loggedIn ? '/panel/' : '/login/'}
               className="px-3 sm:px-4 py-1.5 rounded-lg bg-black text-white text-sm sm:text-base font-semibold hover:bg-lime-400 hover:text-black transition whitespace-nowrap"
             >
               {loggedIn ? t('nav.account') : t('nav.login')}
             </Link>
+            {!loggedIn && (
+              <Link
+                href="/login/#kayit"
+                className="hidden md:inline-block px-4 py-1.5 rounded-lg bg-lime-400 text-black font-semibold hover:bg-lime-300 transition whitespace-nowrap"
+              >
+                {t('nav.register')}
+              </Link>
+            )}
             <button
               onClick={() => setLanguage('en')}
               className={`px-2 sm:px-3 py-1 rounded-lg transition ${

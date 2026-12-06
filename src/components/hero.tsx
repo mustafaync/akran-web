@@ -1,6 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
+import Link from 'next/link'
 
 export function Hero() {
   const { language, t } = useLanguage()
@@ -37,6 +38,16 @@ export function Hero() {
         <p className="text-lg sm:text-2xl text-gray-600 mb-12 leading-relaxed max-w-3xl mx-auto font-light">
           {t('hero.subtitle')}
         </p>
+
+        {/* Giriş ve kayıt butonları */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="/login/" className="px-8 py-3 rounded-xl bg-black text-white font-bold text-lg hover:bg-gray-800 transition">
+            {language === 'en' ? 'Sign In' : 'Giriş Yap'}
+          </Link>
+          <Link href="/login/#kayit" className="px-8 py-3 rounded-xl bg-lime-400 text-black font-bold text-lg hover:bg-lime-300 transition">
+            {language === 'en' ? 'Sign Up' : 'Kayıt Ol'}
+          </Link>
+        </div>
       </div>
     </section>
   )
