@@ -5,6 +5,8 @@ import { Footer } from '@/components/footer'
 import { useLanguage } from '@/lib/language-context'
 import { getCurrentUser, isValidEmail, login, logout, register, PublicUser } from '@/lib/auth'
 import { FormEvent, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 type Mode = 'login' | 'register'
 
@@ -16,6 +18,7 @@ export default function LoginPage() {
   const tr = language === 'tr'
   const L = (trText: string, enText: string) => (tr ? trText : enText)
 
+  const router = useRouter()
   const [mode, setMode] = useState<Mode>('login')
   const [user, setUser] = useState<PublicUser | null>(null)
   const [ready, setReady] = useState(false)
@@ -26,7 +29,12 @@ export default function LoginPage() {
 
   useEffect(() => {
     setUser(getCurrentUser())
+    // Ana sayfadaki "Kayıt Ol" butonu /login/#kayit adresine gelir
+    const syncHash = () => { if (window.location.hash === '#kayit') setMode('register') }
+    syncHash()
+    window.addEventListener('hashchange', syncHash)
     setReady(true)
+    return () => window.removeEventListener('hashchange', syncHash)
   }, [])
 
   const update = (key: keyof typeof form, value: string) => {
@@ -85,6 +93,7 @@ export default function LoginPage() {
     } else {
       setUser(result)
       setForm({ name: '', email: '', password: '', passwordAgain: '' })
+      router.push('/panel/') // giriş sonrası web paneline yönlendir
     }
   }
 
@@ -132,25 +141,23 @@ export default function LoginPage() {
               </div>
               <p className="text-gray-600 mb-6">
                 {L(
-                  'Randevu alma, iptal etme ve işletme yönetimi AKRAN uygulamasında yapılır. Uygulamayı telefonda Expo Go ile veya aşağıdaki butonla tarayıcıda kullanabilirsiniz. Uygulamada da aynı demo hesaplar geçerlidir.',
-                  'Booking, cancelling and business management are done in the AKRAN app. You can use it on your phone with Expo Go or in your browser with the button below. The same demo accounts work in the app.'
+                  'Randevu alma, iptal etme ve işletme yönetimi için web panelini kullanabilirsiniz. Aynı işlemler mobil uygulamada da vardır.',
+                  'You can use the web panel for booking, cancelling and business management. The same features are available in the mobile app.'
                 )}
               </p>
+              <Link
+                href="/panel/"
+                className="block w-full text-center bg-gradient-to-r from-akran-500 to-akran-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-akran-500/50 transition mb-3"
+              >
+                {L('Panele Git', 'Go to Panel')}
+              </Link>
               <a
                 href="https://mustafaync.github.io/akran-mobil/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full text-center bg-gradient-to-r from-akran-500 to-akran-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-akran-500/50 transition mb-3"
-              >
-                {L('Uygulamayı Web\'de Aç', 'Open the App in Browser')}
-              </a>
-              <a
-                href="https://github.com/mustafaync/akran-mobil"
-                target="_blank"
-                rel="noopener noreferrer"
                 className="block w-full text-center py-3 rounded-lg font-semibold border border-akran-600 text-akran-700 hover:bg-akran-50 transition mb-3"
               >
-                {L('Kaynak Kodu (GitHub)', 'Source Code (GitHub)')}
+                {L('Mobil Uygulamayı Tarayıcıda Aç', 'Open the Mobile App in Browser')}
               </a>
               <button
                 onClick={handleLogout}
