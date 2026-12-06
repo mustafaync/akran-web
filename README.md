@@ -11,12 +11,13 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 | **Canlı site** | https://mustafaync.github.io/akran-web |
 | **Mobil uygulama** | https://github.com/mustafaync/akran-mobil |
 
-> **Not:** Bu site bir **tanıtım sitesidir**. Randevu oluşturma, kullanıcı girişi ve veritabanı bu projede bulunmaz; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
+> **Not:** Bu site bir **tanıtım sitesidir**. Randevu oluşturma ve veritabanı bu projede bulunmaz; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
 
 ## Özellikler
 
 - **Ana sayfa:** Giriş bölümü, özellikler, nasıl çalışır (3 adım), fiyatlandırma, güvenlik ve hedef kullanıcılar, mobil uygulama bağlantısı, bülten ve alt bilgi
 - **Blog sayfası** (`/blog`)
+- **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası "Hesabım" ekranı gösterilir; randevu işlemleri mobil uygulamadadır.
 - **Yardım ve destek** (`/support`): SSS ve proje bilgilerinin yer aldığı iletişim sekmesi
 - **Türkçe / İngilizce dil desteği:** Menüdeki TR / EN butonlarıyla anlık değişir; seçim tarayıcıda saklanır (varsayılan: Türkçe)
 - **Çerez onayı:** Tercih `localStorage`'da saklanır
@@ -60,9 +61,11 @@ src/
 │   ├── page.tsx              # Ana sayfa
 │   ├── globals.css           # Genel stiller
 │   ├── blog/page.tsx         # Blog sayfası
+│   ├── login/page.tsx        # Giriş / kayıt ve Hesabım ekranı
 │   └── support/page.tsx      # Yardım ve destek
 ├── components/               # Navbar, Hero, Features, Pricing, Trust, CTA, Newsletter, Footer, CookieConsent, LiveChat
 └── lib/
+    ├── auth.ts               # Demo hesap sistemi (localStorage + SHA-256 şifre özeti)
     └── language-context.tsx  # TR/EN metinler ve dil durumu (React Context)
 public/images/logo1.png       # Logo
 .github/workflows/deploy.yml  # GitHub Pages yayın iş akışı
@@ -74,6 +77,7 @@ Tüm metinler `src/lib/language-context.tsx` dosyasında `tr` ve `en` olarak iki
 
 ## Geliştirilebilecek Yönler
 
+- Giriş sisteminin sunucuya taşınması (şifrelerin sunucuda bcrypt ile saklanması, oturum için token)
 - Randevu alma ve işletme paneli için backend (veritabanı + API) ve mobil uygulamayla ortak veri
 - Bülten, iletişim formu ve canlı desteğin gerçek bir servise bağlanması
 - Blog yazılarının içeriklerinin eklenmesi
