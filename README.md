@@ -1,93 +1,82 @@
-# AkranRandevu
+# AKRAN – Akıllı Kolay Randevu (Tanıtım Web Sitesi)
 
-İşletmeler için online randevu yönetim platformu **AKRAN**'ın tanıtım web sitesi. Berber, kuaför, diş kliniği, kafe ve danışmanlık firması gibi randevuyla çalışan işletmelere yönelik bir SaaS ürününün ön yüzü olarak tasarlandı.
+Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere yönelik randevu yönetim platformu **AKRAN**'ın tanıtım web sitesidir.
 
-> Bitirme projesi — Mustafa
+| | |
+|---|---|
+| **Üniversite** | İstanbul Beykent Üniversitesi |
+| **Bölüm** | Bilgisayar Mühendisliği |
+| **Hazırlayanlar** | Mustafa Yancı, Mustafa Ata |
+| **Danışman** | Fuat Candan |
+| **Canlı site** | https://mustafaync.github.io/akran-web |
+| **Mobil uygulama** | https://github.com/mustafaync/akran-mobil |
+
+> **Not:** Bu site bir **tanıtım sitesidir**. Randevu oluşturma, kullanıcı girişi ve veritabanı bu projede bulunmaz; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
 
 ## Özellikler
 
-- **Ana sayfa:** Hero, özellikler, nasıl çalışır (3 adım), fiyatlandırma, güvenlik ve güven bölümü, CTA, bülten kaydı ve footer
+- **Ana sayfa:** Giriş bölümü, özellikler, nasıl çalışır (3 adım), fiyatlandırma, güvenlik ve hedef kullanıcılar, mobil uygulama bağlantısı, bülten ve alt bilgi
 - **Blog sayfası** (`/blog`)
-- **Yardım ve destek merkezi** (`/support`): SSS ve iletişim sekmeleri
-- **Türkçe / İngilizce dil desteği:** Navbar'daki TR / EN butonlarıyla anlık dil değişimi
-- **Canlı destek penceresi:** Sağ altta açılan sohbet kutusu (demo amaçlı, gerçek bir sunucuya bağlı değil)
-- **Çerez onayı:** Kullanıcının tercihi `localStorage`'da saklanır
-- **Duyarlı tasarım:** Mobil, tablet ve masaüstünde düzgün görünür
+- **Yardım ve destek** (`/support`): SSS ve proje bilgilerinin yer aldığı iletişim sekmesi
+- **Türkçe / İngilizce dil desteği:** Menüdeki TR / EN butonlarıyla anlık değişir; seçim tarayıcıda saklanır (varsayılan: Türkçe)
+- **Çerez onayı:** Tercih `localStorage`'da saklanır
+- **Duyarlı tasarım:** Telefon, tablet ve masaüstünde düzgün görünür
 
 ## Kullanılan Teknolojiler
 
 | Teknoloji | Kullanım amacı |
 |---|---|
-| [Next.js 14](https://nextjs.org/) (App Router) | Sayfa yapısı ve yönlendirme |
+| [Next.js 14](https://nextjs.org/) (App Router) | Sayfa yapısı, yönlendirme ve statik site çıktısı |
 | React 18 | Arayüz bileşenleri |
 | TypeScript | Tip güvenliği |
 | Tailwind CSS | Stil ve duyarlı tasarım |
 | ESLint | Kod kalitesi kontrolü |
+| GitHub Pages + GitHub Actions | Ücretsiz yayınlama |
 
 ## Kurulum ve Çalıştırma
 
-Bilgisayarda [Node.js](https://nodejs.org/) (18 veya üzeri) kurulu olmalıdır.
+Bilgisayarda [Node.js](https://nodejs.org/) 18 veya üzeri kurulu olmalıdır.
 
 ```bash
-# Bağımlılıkları yükle
-npm install
-
-# Geliştirme sunucusunu başlat
-npm run dev
+npm install        # bağımlılıkları yükle
+npm run dev        # geliştirme sunucusu: http://localhost:3000
+npm run build      # statik site çıktısı (out/ klasörü)
+npm run lint       # kod kontrolü
 ```
 
-Ardından tarayıcıda `http://localhost:3000` adresini açın.
+## Yayınlama (GitHub Pages)
 
-Üretim sürümü için:
+Site, `main` dalına yapılan her yüklemede `.github/workflows/deploy.yml` dosyasındaki GitHub Actions iş akışı ile otomatik olarak derlenir ve **https://mustafaync.github.io/akran-web** adresinde yayınlanır.
 
-```bash
-npm run build
-npm start
-```
+- `next.config.js` içinde `output: 'export'` ile statik HTML çıktısı alınır.
+- Site bir alt klasörde (`/akran-web`) yayınlandığı için derleme sırasında `PAGES_BASE_PATH=/akran-web` verilir. Yerelde bu değer boştur.
 
 ## Proje Yapısı
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx            # Ana şablon, dil sağlayıcısı burada sarılır
-│   ├── page.tsx              # Ana sayfa (bileşenleri sırayla dizer)
+│   ├── layout.tsx            # Ana şablon, dil sağlayıcısı
+│   ├── page.tsx              # Ana sayfa
 │   ├── globals.css           # Genel stiller
 │   ├── blog/page.tsx         # Blog sayfası
-│   └── support/page.tsx      # Yardım ve destek merkezi
-├── components/
-│   ├── navbar.tsx            # Üst menü, logo ve dil değiştirici
-│   ├── hero.tsx              # Giriş bölümü (AKRAN akrostişli başlık)
-│   ├── features.tsx          # Özellik kartları
-│   ├── how-it-works.tsx      # 3 adımda nasıl çalışır
-│   ├── pricing.tsx           # Fiyat planları
-│   ├── trust.tsx             # KVKK/GDPR, güvenlik ve yorumlar
-│   ├── cta.tsx               # Harekete geçirici bölüm
-│   ├── newsletter.tsx        # Bülten kayıt formu
-│   ├── footer.tsx            # Alt bilgi ve bağlantılar
-│   ├── cookie-consent.tsx    # Çerez onay bandı
-│   └── live-chat.tsx         # Canlı destek penceresi
+│   └── support/page.tsx      # Yardım ve destek
+├── components/               # Navbar, Hero, Features, Pricing, Trust, CTA, Newsletter, Footer, CookieConsent, LiveChat
 └── lib/
-    └── language-context.tsx  # TR/EN çevirileri ve dil durumu (React Context)
-public/
-└── images/logo1.png          # Logo
+    └── language-context.tsx  # TR/EN metinler ve dil durumu (React Context)
+public/images/logo1.png       # Logo
+.github/workflows/deploy.yml  # GitHub Pages yayın iş akışı
 ```
 
 ## Çoklu Dil Desteği Nasıl Çalışıyor?
 
-Tüm metinler `src/lib/language-context.tsx` dosyasında `tr` ve `en` olarak iki nesnede tutulur. `LanguageProvider`, seçili dili React Context ile bütün sayfaya dağıtır. Bileşenler `useLanguage()` hook'u ile hem seçili dile hem de `t('hero.subtitle')` gibi çağrılarla çeviri fonksiyonuna erişir. Yeni bir metin eklemek için iki dildeki karşılığını bu dosyaya yazmak yeterlidir.
-
-## Tasarım
-
-- Beyaz zemin üzerinde yeşil/lime vurgu renkleri (Tailwind'de özel `akran` renk paleti tanımlı)
-- Yumuşak köşeler (`rounded-xl`, `rounded-2xl`) ve sade, modern bir görünüm
-- Hover efektleri ve hafif geçiş animasyonları
+Tüm metinler `src/lib/language-context.tsx` dosyasında `tr` ve `en` olarak iki nesnede tutulur. `LanguageProvider`, seçili dili React Context ile bütün sayfaya dağıtır. Bileşenler `useLanguage()` ile `t('hero.subtitle')` gibi çağrılarla metne ulaşır. Seçilen dil `localStorage`'a kaydedilir.
 
 ## Geliştirilebilecek Yönler
 
-- Randevu alma ve işletme paneli için backend (ör. veritabanı + API)
-- Canlı destek ve bülten formunun gerçek bir servise bağlanması
-- Kullanıcı girişi ve hesap yönetimi
+- Randevu alma ve işletme paneli için backend (veritabanı + API) ve mobil uygulamayla ortak veri
+- Bülten, iletişim formu ve canlı desteğin gerçek bir servise bağlanması
+- Blog yazılarının içeriklerinin eklenmesi
 
 ## Geliştirme Sürecine Dair Not
 
