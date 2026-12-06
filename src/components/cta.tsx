@@ -22,14 +22,24 @@ export function CTA() {
             <p className="text-xl text-akran-100 mb-8">
               {t('cta.description')}
             </p>
-            <a
-              href="https://github.com/mustafaync/akran-mobil"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block bg-white text-akran-600 px-8 py-3 rounded-xl font-semibold hover:bg-akran-50 transition shadow-lg hover:shadow-xl"
-            >
-              {t('cta.button')}
-            </a>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <a
+                href="https://mustafaync.github.io/akran-mobil/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block bg-white text-akran-600 px-8 py-3 rounded-xl font-semibold hover:bg-akran-50 transition shadow-lg hover:shadow-xl"
+              >
+                {t('cta.button')}
+              </a>
+              <a
+                href="https://github.com/mustafaync/akran-mobil"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block border-2 border-white text-white px-8 py-3 rounded-xl font-semibold hover:bg-white/10 transition"
+              >
+                {t('cta.code')}
+              </a>
+            </div>
           </div>
         </div>
       </div>
