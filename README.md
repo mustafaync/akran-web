@@ -12,13 +12,19 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 | **Uygulama (web sürümü)** | https://mustafaync.github.io/akran-mobil/ |
 | **Uygulama kaynak kodu** | https://github.com/mustafaync/akran-mobil |
 
-> **Not:** Bu site bir **tanıtım sitesidir**. Randevu oluşturma ve veritabanı bu projede bulunmaz; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
+> **Not:** Bu site bir **tanıtım sitesidir**. Sunucu ve veritabanı henüz yoktur; web paneli ve mobil uygulama verileri kullanılan cihazda/tarayıcıda saklar ve birbirleriyle ortak değildir; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
 
 ## Özellikler
 
 - **Ana sayfa:** Giriş bölümü, özellikler, nasıl çalışır (3 adım), fiyatlandırma, güvenlik ve hedef kullanıcılar, mobil uygulama bağlantısı, bülten ve alt bilgi
 - **Blog sayfası** (`/blog`)
-- **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası "Hesabım" ekranı gösterilir; buradan uygulamanın web sürümü açılabilir. Randevu işlemleri uygulamadadır.
+- **Ana sayfada Giriş Yap / Kayıt Ol butonları**
+- **Web paneli** (`/panel`): Masaüstü için sol menü, üst bilgi çubuğu ve kontrol paneli (Genel Bakış) içeren arayüz. Giriş yapan kullanıcının rolüne göre müşteri veya işletme paneli açılır.
+  - *Bildirimler:* Yeni randevu talebinde işletmeye; işletme onaylayınca/iptal edince müşteriye; müşteri iptal edince işletmeye bildirim düşer. Okunmamış bildirim sayısı menüde ve zil simgesinde görünür.
+  - *Müşteri:* işletmeleri arama ve kategoriye göre filtreleme, işletme detayı, hizmet → çalışan → tarih → saat seçerek randevu alma, dolu saatte en yakın 3 boş saatin önerilmesi, kapalı günde ilk uygun zamanın önerilmesi, Randevularım (yaklaşan / geçmiş-iptal) ve iptal, profil düzenleme.
+  - *İşletme:* gelen randevuları onaylama/iptal etme, çalışanlara göre günlük takvim, hizmet ekleme/düzenleme/silme, çalışma saatleri ve açık günler.
+  - Randevu algoritması (`src/lib/booking.ts`) mobil uygulamadaki ile aynı mantıktadır: aynı çalışana süresi çakışan randevu verilmez, kaydetmeden önce kontrol tekrar yapılır.
+- **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası web paneline yönlendirilir.
 - **Yardım ve destek** (`/support`): SSS ve proje bilgilerinin yer aldığı iletişim sekmesi
 - **Türkçe / İngilizce dil desteği:** Menüdeki TR / EN butonlarıyla anlık değişir; seçim tarayıcıda saklanır (varsayılan: Türkçe)
 - **Çerez onayı:** Tercih `localStorage`'da saklanır
@@ -62,11 +68,15 @@ src/
 │   ├── page.tsx              # Ana sayfa
 │   ├── globals.css           # Genel stiller
 │   ├── blog/page.tsx         # Blog sayfası
-│   ├── login/page.tsx        # Giriş / kayıt ve Hesabım ekranı
+│   ├── login/page.tsx        # Giriş / kayıt ekranı
+│   ├── panel/page.tsx        # Müşteri ve işletme paneli
 │   └── support/page.tsx      # Yardım ve destek
+├── components/panel/         # Panel ekranları (müşteri, işletme, ortak parçalar)
 ├── components/               # Navbar, Hero, Features, Pricing, Trust, CTA, Newsletter, Footer, CookieConsent, LiveChat
 └── lib/
     ├── auth.ts               # Demo hesap sistemi (localStorage + SHA-256 şifre özeti)
+    ├── booking.ts            # Akıllı randevu algoritması (çakışma, boş saatler, öneriler)
+    ├── store.ts              # Örnek veriler ve panel verilerinin localStorage'da saklanması
     └── language-context.tsx  # TR/EN metinler ve dil durumu (React Context)
 public/images/logo1.png       # Logo
 .github/workflows/deploy.yml  # GitHub Pages yayın iş akışı
@@ -75,6 +85,14 @@ public/images/logo1.png       # Logo
 ## Çoklu Dil Desteği Nasıl Çalışıyor?
 
 Tüm metinler `src/lib/language-context.tsx` dosyasında `tr` ve `en` olarak iki nesnede tutulur. `LanguageProvider`, seçili dili React Context ile bütün sayfaya dağıtır. Bileşenler `useLanguage()` ile `t('hero.subtitle')` gibi çağrılarla metne ulaşır. Seçilen dil `localStorage`'a kaydedilir.
+
+## Web ve Mobil Arasındaki Veri Paylaşımı (Mevcut Durum)
+
+Web paneli ve mobil uygulama **aynı randevu algoritmasını ve aynı örnek verileri** kullanır, ancak şu anda **ortak bir sunucuya bağlı değildir**:
+
+- Web paneli verileri tarayıcının `localStorage` alanında, mobil uygulama telefonun AsyncStorage alanında saklar.
+- Bu nedenle mobilde açılan hesap webde, webde alınan randevu mobilde **henüz görünmez**.
+- Ortak kullanım için ücretsiz katmanı olan bir arka uç (ör. Supabase: PostgreSQL + kimlik doğrulama + REST API) eklenmesi planlanmaktadır. Kodda veri işlemleri tek dosyada toplandığı için (`src/lib/store.ts`, `src/lib/auth.ts`; mobilde `src/services`) bu geçişte ekranların değişmesi gerekmez.
 
 ## Geliştirilebilecek Yönler
 
