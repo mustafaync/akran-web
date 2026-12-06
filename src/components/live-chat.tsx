@@ -1,11 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useLanguage } from '@/lib/language-context'
 
 export function LiveChat() {
+  const { t } = useLanguage()
   const [showChat, setShowChat] = useState(false)
+  // Bot mesajları çeviri anahtarı olarak tutulur, böylece dil değişince mesajlar da değişir
   const [messages, setMessages] = useState([
-    { type: 'bot', text: 'Hi! How can we help you today?' }
+    { type: 'bot', text: 'chat.welcome' }
   ])
   const [input, setInput] = useState('')
 
@@ -14,7 +17,7 @@ export function LiveChat() {
       setMessages([...messages, { type: 'user', text: input }])
       setInput('')
       setTimeout(() => {
-        setMessages(prev => [...prev, { type: 'bot', text: 'Thanks for your message. We\'ll get back to you soon!' }])
+        setMessages(prev => [...prev, { type: 'bot', text: 'chat.reply' }])
       }, 500)
     }
   }
@@ -24,6 +27,7 @@ export function LiveChat() {
       {/* Chat Button */}
       <button
         onClick={() => setShowChat(!showChat)}
+        aria-label={t('chat.title')}
         className="fixed bottom-4 left-4 bg-akran-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:bg-akran-700 transition z-40"
       >
         <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -34,10 +38,10 @@ export function LiveChat() {
 
       {/* Chat Window */}
       {showChat && (
-        <div className="fixed bottom-20 left-4 bg-white rounded-2xl shadow-2xl w-96 max-h-96 flex flex-col border border-gray-200 z-40">
+        <div className="fixed bottom-20 left-4 right-4 sm:right-auto bg-white rounded-2xl shadow-2xl sm:w-96 max-h-96 flex flex-col border border-gray-200 z-40">
           {/* Header */}
           <div className="bg-gradient-to-r from-akran-500 to-akran-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
-            <h3 className="font-semibold">Support</h3>
+            <h3 className="font-semibold">{t('chat.title')}</h3>
             <button onClick={() => setShowChat(false)} className="hover:opacity-80">
               ✕
             </button>
@@ -54,7 +58,7 @@ export function LiveChat() {
                       : 'bg-gray-100 text-gray-700'
                   }`}
                 >
-                  {msg.text}
+                  {msg.type === 'bot' ? t(msg.text) : msg.text}
                 </div>
               </div>
             ))}
@@ -66,15 +70,15 @@ export function LiveChat() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Type a message..."
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-akran-500"
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              placeholder={t('chat.placeholder')}
+              className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-akran-500"
             />
             <button
               onClick={handleSend}
               className="bg-akran-600 text-white rounded-lg px-4 py-2 hover:bg-akran-700 transition"
             >
-              Send
+              {t('chat.send')}
             </button>
           </div>
         </div>

@@ -64,7 +64,7 @@ const featureIcons = {
 export function Features() {
   const { t } = useLanguage()
   const items = t('features.items')
-  const featureKeys = Object.keys(items) as keyof typeof items[]
+  const featureKeys = Object.keys(items) as string[]
 
   return (
     <section id="solutions" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">

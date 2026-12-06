@@ -14,13 +14,13 @@ export function Footer() {
           <div>
             <h3 className="font-bold text-xl mb-4">AKRAN</h3>
             <p className="text-gray-400">
-              Smart appointment management for modern businesses.
+              {t('footer.tagline')}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-semibold mb-6">Company</h4>
+            <h4 className="font-semibold mb-6">{t('footer.company')}</h4>
             <ul className="space-y-3">
               <li>
                 <Link href="#" className="text-gray-400 hover:text-white transition">
@@ -37,7 +37,7 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h4 className="font-semibold mb-6">Legal</h4>
+            <h4 className="font-semibold mb-6">{t('footer.legal')}</h4>
             <ul className="space-y-3">
               <li>
                 <Link href="#" className="text-gray-400 hover:text-white transition">
@@ -59,7 +59,7 @@ export function Footer() {
 
           {/* Social */}
           <div>
-            <h4 className="font-semibold mb-6">Follow Us</h4>
+            <h4 className="font-semibold mb-6">{t('footer.follow')}</h4>
             <div className="flex gap-4">
               <a href="#" className="text-gray-400 hover:text-akran-400 transition">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -87,7 +87,9 @@ export function Footer() {
 
         {/* Divider */}
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
-          <p>© 2024 AKRAN. {t('footer.rights')}</p>
+          <p className="mb-2">{t('footer.project')}</p>
+          <p className="mb-4">{t('footer.team')}</p>
+          <p>© 2026 AKRAN. {t('footer.rights')}</p>
         </div>
       </div>
     </footer>

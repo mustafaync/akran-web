@@ -1,11 +1,9 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
-import { useState } from 'react'
 
 export function Pricing() {
   const { t } = useLanguage()
-  const [isYearly] = useState(false)
   const plans = t('pricing.plans')
 
   return (
@@ -23,7 +21,7 @@ export function Pricing() {
           {/* Toggle - Display only, no functionality needed */}
           <div className="flex items-center justify-center gap-4 mb-12">
             <button className="text-gray-600 font-medium">
-              Monthly
+              {t('pricing.monthly')}
             </button>
             <div className="relative inline-flex items-center bg-gray-200 rounded-full p-1 w-16">
               <div className="w-7 h-7 bg-white rounded-full shadow-md" />
@@ -48,7 +46,7 @@ export function Pricing() {
               {/* Badge for middle plan */}
               {index === 1 && (
                 <div className="mb-4 inline-block bg-akran-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                  {t('pricing.plans')[1].name === 'Professional' ? 'Popular' : 'Popüler'}
+                  {t('pricing.popular')}
                 </div>
               )}
 
@@ -82,13 +80,14 @@ export function Pricing() {
 
               {/* CTA Button */}
               <button
-                className={`w-full py-3 rounded-xl font-semibold transition duration-300 ${
+                disabled
+                className={`w-full py-3 rounded-xl font-semibold transition duration-300 cursor-not-allowed ${
                   index === 1
                     ? 'bg-gradient-to-r from-akran-500 to-akran-600 text-white hover:shadow-lg hover:shadow-akran-500/50'
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                 }`}
               >
-                Get Started
+                {t('pricing.button')}
               </button>
             </div>
           ))}

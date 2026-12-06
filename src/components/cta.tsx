@@ -8,7 +8,7 @@ export function CTA() {
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-gradient-to-br from-akran-500 via-akran-600 to-akran-700 rounded-2xl p-12 text-center relative overflow-hidden">
+        <div className="bg-gradient-to-br from-akran-500 via-akran-600 to-akran-700 rounded-2xl p-8 sm:p-12 text-center relative overflow-hidden">
           {/* Decorative elements */}
           <div className="absolute inset-0 opacity-10">
             <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl" />
@@ -16,15 +16,20 @@ export function CTA() {
           </div>
 
           <div className="relative z-10">
-            <h2 className="text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h2 className="text-3xl sm:text-5xl font-bold text-white mb-4">
               {t('cta.primary')}
             </h2>
             <p className="text-xl text-akran-100 mb-8">
               {t('cta.description')}
             </p>
-            <button className="bg-white text-akran-600 px-8 py-3 rounded-xl font-semibold hover:bg-akran-50 transition shadow-lg hover:shadow-xl">
-              Get Started Free
-            </button>
+            <a
+              href="https://github.com/mustafaync/akran-mobil"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block bg-white text-akran-600 px-8 py-3 rounded-xl font-semibold hover:bg-akran-50 transition shadow-lg hover:shadow-xl"
+            >
+              {t('cta.button')}
+            </a>
           </div>
         </div>
       </div>

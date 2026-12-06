@@ -4,14 +4,14 @@ import { useLanguage } from '@/lib/language-context'
 
 export function Trust() {
   const { t } = useLanguage()
-  const testimonials = t('trust.testimonials')
+  const audiences = t('trust.audiences')
 
   return (
     <section id="security" className="py-20 px-4 sm:px-6 lg:px-8 bg-akran-50">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl sm:text-5xl font-bold text-gray-900 mb-4">
             {t('trust.title')}
           </h2>
           <p className="text-xl text-gray-600">
@@ -32,7 +32,7 @@ export function Trust() {
               {t('trust.compliance')}
             </h3>
             <p className="text-gray-600">
-              We are fully compliant with KVKK and GDPR regulations to protect your data and ensure privacy.
+              {t('trust.complianceText')}
             </p>
           </div>
 
@@ -47,54 +47,25 @@ export function Trust() {
               {t('trust.security')}
             </h3>
             <p className="text-gray-600">
-              Enterprise-grade SSL encryption and cloud-based security infrastructure for maximum protection.
+              {t('trust.securityText')}
             </p>
           </div>
         </div>
 
-        {/* Testimonials */}
-        <div className="mb-16">
+        {/* Hedef kullanıcılar */}
+        <div>
           <h3 className="text-3xl font-bold text-gray-900 text-center mb-8">
-            What Our Customers Say
+            {t('trust.audienceTitle')}
           </h3>
           <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial: any, index: number) => (
+            {audiences.map((audience: any, index: number) => (
               <div key={index} className="bg-white rounded-2xl p-8 border border-akran-100">
-                {/* Stars */}
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <svg
-                      key={i}
-                      className="w-5 h-5 text-yellow-400 fill-current"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
-                    </svg>
-                  ))}
-                </div>
-                <p className="text-gray-700 mb-4 leading-relaxed">
-                  "{testimonial.text}"
+                <p className="text-gray-900 font-semibold mb-3">
+                  {audience.title}
                 </p>
-                <p className="text-gray-600 font-semibold">
-                  {testimonial.author}
+                <p className="text-gray-700 leading-relaxed">
+                  {audience.text}
                 </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Logo Wall */}
-        <div className="bg-white rounded-2xl p-12 border border-akran-100">
-          <h4 className="text-center text-gray-600 font-semibold mb-8">
-            Trusted by leading companies
-          </h4>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 opacity-50">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-gray-100 rounded-lg h-16 flex items-center justify-center"
-              >
-                <span className="text-gray-400 text-sm">Logo {i + 1}</span>
               </div>
             ))}
           </div>

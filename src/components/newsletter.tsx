@@ -6,17 +6,19 @@ import { useState } from 'react'
 export function Newsletter() {
   const { t } = useLanguage()
   const [email, setEmail] = useState('')
+  const [isSubmitted, setIsSubmitted] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Newsletter subscription logic
+    // Demo form: e-posta bir sunucuya gönderilmez
     setEmail('')
+    setIsSubmitted(true)
   }
 
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-akran-50">
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-2xl p-12 border border-akran-100 text-center">
+        <div className="bg-white rounded-2xl p-6 sm:p-12 border border-akran-100 text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
             {t('newsletter.title')}
           </h2>
@@ -24,7 +26,7 @@ export function Newsletter() {
             {t('newsletter.subtitle')}
           </p>
 
-          <form onSubmit={handleSubmit} className="flex gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <input
               type="email"
               placeholder={t('newsletter.placeholder')}
@@ -40,6 +42,9 @@ export function Newsletter() {
               {t('newsletter.button')}
             </button>
           </form>
+          {isSubmitted && (
+            <p className="mt-4 text-akran-700 text-sm">{t('newsletter.success')}</p>
+          )}
         </div>
       </div>
     </section>
