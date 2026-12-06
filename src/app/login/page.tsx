@@ -132,17 +132,25 @@ export default function LoginPage() {
               </div>
               <p className="text-gray-600 mb-6">
                 {L(
-                  'Randevu alma, iptal etme ve işletme yönetimi AKRAN mobil uygulamasında yapılmaktadır. Web sitesindeki hesaplar şimdilik tanıtım amaçlıdır.',
-                  'Booking, cancelling and business management are done in the AKRAN mobile app. Accounts on the website are for demonstration for now.'
+                  'Randevu alma, iptal etme ve işletme yönetimi AKRAN uygulamasında yapılır. Uygulamayı telefonda Expo Go ile veya aşağıdaki butonla tarayıcıda kullanabilirsiniz. Uygulamada da aynı demo hesaplar geçerlidir.',
+                  'Booking, cancelling and business management are done in the AKRAN app. You can use it on your phone with Expo Go or in your browser with the button below. The same demo accounts work in the app.'
                 )}
               </p>
               <a
-                href="https://github.com/mustafaync/akran-mobil"
+                href="https://mustafaync.github.io/akran-mobil/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block w-full text-center bg-gradient-to-r from-akran-500 to-akran-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-akran-500/50 transition mb-3"
               >
-                {L('Mobil Uygulamayı İncele', 'View the Mobile App')}
+                {L('Uygulamayı Web\'de Aç', 'Open the App in Browser')}
+              </a>
+              <a
+                href="https://github.com/mustafaync/akran-mobil"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center py-3 rounded-lg font-semibold border border-akran-600 text-akran-700 hover:bg-akran-50 transition mb-3"
+              >
+                {L('Kaynak Kodu (GitHub)', 'Source Code (GitHub)')}
               </a>
               <button
                 onClick={handleLogout}
