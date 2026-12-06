@@ -3,10 +3,21 @@
 import { useLanguage } from '@/lib/language-context'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { AUTH_EVENT, getCurrentUser } from '@/lib/auth'
 import logo from '../../public/images/logo1.png'
 
 export function Navbar() {
   const { language, setLanguage, t } = useLanguage()
+  const [loggedIn, setLoggedIn] = useState(false)
+
+  // Giriş yapılmışsa butonda "Hesabım" yazar
+  useEffect(() => {
+    const refresh = () => setLoggedIn(getCurrentUser() !== null)
+    refresh()
+    window.addEventListener(AUTH_EVENT, refresh)
+    return () => window.removeEventListener(AUTH_EVENT, refresh)
+  }, [])
 
   return (
     <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md z-50 border-b border-gray-100">
@@ -22,7 +33,7 @@ export function Navbar() {
               className="h-9 sm:h-10 w-auto"
               priority
             />
-            <div className="flex items-center gap-0 font-black text-base sm:text-lg">
+            <div className="hidden sm:flex items-center gap-0 font-black text-base sm:text-lg">
               <span className="text-black">Akran</span>
               <span className="text-lime-400">Randevu</span>
             </div>
@@ -47,8 +58,14 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Language Switcher */}
+          {/* Language Switcher and Login */}
           <div className="flex items-center gap-1 sm:gap-4 flex-shrink-0">
+            <Link
+              href="/login/"
+              className="px-3 sm:px-4 py-1.5 rounded-lg bg-black text-white text-sm sm:text-base font-semibold hover:bg-lime-400 hover:text-black transition whitespace-nowrap"
+            >
+              {loggedIn ? t('nav.account') : t('nav.login')}
+            </Link>
             <button
               onClick={() => setLanguage('en')}
               className={`px-2 sm:px-3 py-1 rounded-lg transition ${
