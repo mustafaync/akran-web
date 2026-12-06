@@ -1,12 +1,13 @@
 'use client'
 
-import { ReactNode, createContext, useContext, useState } from 'react'
+import { ReactNode, createContext, useContext, useEffect, useState } from 'react'
 
 type Language = 'en' | 'tr'
 
+// Sitedeki bütün metinler burada iki dilde tutulur.
+// Bileşenler metinleri t('bolum.anahtar') fonksiyonuyla okur.
 const translations = {
   en: {
-    // Navigation
     nav: {
       solutions: 'Solutions',
       security: 'Security',
@@ -15,16 +16,13 @@ const translations = {
       blog: 'Blog',
       contact: 'Contact',
     },
-    // Hero
     hero: {
       title: 'Smart. Easy. Appointment. Now. In Your Network.',
       subtitle: 'Your business\'s digital heart beats with AKRAN. End conflicts, take efficiency to the cloud.',
-      users: 'Trusted by 10,000+ businesses',
     },
-    // Features
     features: {
       title: 'Powerful Features',
-      subtitle: 'Everything you need to manage appointments effortlessly',
+      subtitle: 'The features AKRAN aims to offer. Some of them are still under development.',
       items: {
         booking: {
           title: 'Online Appointment Booking',
@@ -72,7 +70,6 @@ const translations = {
         },
       },
     },
-    // How it works
     howitworks: {
       title: 'How It Works',
       subtitle: 'Get started in 3 simple steps',
@@ -91,11 +88,13 @@ const translations = {
         },
       ],
     },
-    // Pricing
     pricing: {
       title: 'Simple, Transparent Pricing',
       subtitle: 'Choose the plan that works best for you',
+      monthly: 'Monthly',
       toggle: 'Yearly',
+      popular: 'Popular',
+      button: 'Coming Soon',
       description: 'Our pricing is currently being updated. Coming soon.',
       plans: [
         {
@@ -129,90 +128,104 @@ const translations = {
         },
       ],
     },
-    // Trust
     trust: {
-      title: 'Trusted by Industry Leaders',
-      subtitle: 'Your data is secure with enterprise-grade security',
-      compliance: 'KVKK & GDPR Compliant',
-      security: 'SSL & Cloud Security',
-      testimonials: [
+      title: 'Security and Privacy First',
+      subtitle: 'AKRAN is being designed with data security in mind',
+      compliance: 'Designed for KVKK & GDPR',
+      complianceText: 'Only the personal data needed for appointments is planned to be collected, in line with KVKK and GDPR principles.',
+      security: 'SSL & Secure Infrastructure',
+      securityText: 'Encrypted connections (HTTPS) and role-based access are planned for the live system.',
+      audienceTitle: 'Who Is AKRAN For?',
+      audiences: [
         {
-          text: 'AKRAN transformed how we manage appointments. Highly recommended!',
-          author: 'Barber Studio Owner',
+          title: 'Barbers',
+          text: 'Customers see free times and book in seconds instead of calling.',
         },
         {
-          text: 'The easiest solution for our dental clinic. Patients love it!',
-          author: 'Dental Clinic Manager',
+          title: 'Hair & Beauty Salons',
+          text: 'Several employees and services with different durations are managed in one calendar.',
         },
         {
-          text: 'Professional, reliable, and affordable. Best decision we made.',
-          author: 'Hair Salon Director',
+          title: 'Clinics & Consultants',
+          text: 'Overlapping appointments for the same staff member are prevented automatically.',
         },
       ],
     },
-    // CTA
     cta: {
-      primary: 'Start Your Free Trial Today',
-      secondary: 'See it in action',
-      description: 'Join thousands of businesses already using AKRAN',
+      primary: 'Explore the AKRAN Prototype',
+      description: 'AKRAN is a graduation project. You can review the source code of the mobile app prototype on GitHub.',
+      button: 'View the Mobile App',
     },
-    // Newsletter
     newsletter: {
       title: 'Stay Updated',
       subtitle: 'Get the latest news and updates delivered to your inbox',
       placeholder: 'Enter your email',
       button: 'Subscribe',
+      success: 'Thank you! (Demo form: no email is sent or stored.)',
     },
-    // Footer
     footer: {
+      tagline: 'Smart appointment management for modern businesses.',
+      company: 'Company',
+      legal: 'Legal',
+      follow: 'Follow Us',
       about: 'About Us',
       contact: 'Contact',
       kvkk: 'KVKK / Privacy',
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
+      project: 'Graduation project – İstanbul Beykent University, Computer Engineering',
+      team: 'Prepared by: Mustafa Yancı, Mustafa Ata · Advisor: Fuat Candan',
       rights: 'All rights reserved',
+    },
+    cookie: {
+      text: 'This site only stores your cookie choice in your browser.',
+      accept: 'Accept',
+      decline: 'Decline',
+    },
+    chat: {
+      title: 'Support',
+      welcome: 'Hi! How can we help you today?',
+      reply: 'Thanks for your message. This is a demo chat, so messages are not sent to anyone.',
+      placeholder: 'Type a message...',
+      send: 'Send',
     },
   },
   tr: {
-    // Navigation
     nav: {
       solutions: 'Çözümler',
       security: 'Güvenlik',
-      pricing: 'Fiyatlandırma',
-      faq: 'S.S.S',
+      pricing: 'Fiyat',
+      faq: 'SSS',
       blog: 'Blog',
       contact: 'İletişim',
     },
-    // Hero
     hero: {
       title: 'Akıllı. Kolay. Randevu. Artık. Network\'ünüzde.',
       subtitle: 'İşletmenizin dijital kalbi AKRAN ile atar. Çakışmaları bitirin, verimliliği bulutların üzerine taşıyın.',
-      users: '10.000+ işletme tarafından güvenilir',
     },
-    // Features
     features: {
       title: 'Güçlü Özellikler',
-      subtitle: 'Randevuları zahmetsizce yönetmek için ihtiyacınız olan her şey',
+      subtitle: 'AKRAN ile sunulması hedeflenen özellikler. Bir kısmı hâlâ geliştirme aşamasındadır.',
       items: {
         booking: {
-          title: 'Çevrimiçi Randevu Rezervasyonu',
-          description: 'Müşterilerin her zaman ve her yerden randevu almalarına izin verin',
+          title: 'Çevrimiçi Randevu',
+          description: 'Müşterilerin her zaman ve her yerden randevu almasını sağlayın',
         },
         calendar: {
           title: 'Akıllı Takvim',
-          description: 'Saatinizi optimize eden akıllı planlama',
+          description: 'Zamanınızı en verimli şekilde kullanan planlama',
         },
         conflict: {
           title: 'Çakışma Önleme',
-          description: 'Otomatik çift rezervasyon algılama ve önleme',
+          description: 'Aynı saate iki randevu verilmesinin otomatik olarak engellenmesi',
         },
         reminders: {
           title: 'SMS ve E-posta Hatırlatmaları',
-          description: 'Otomatik bildirimler ile boş geçişleri azaltın',
+          description: 'Otomatik bildirimlerle gelmeyen müşteri sayısını azaltın',
         },
         payments: {
           title: 'Çevrimiçi Ödemeler',
-          description: 'Yerleşik güvenli ödeme işleme',
+          description: 'Güvenli, yerleşik ödeme altyapısı',
         },
         staff: {
           title: 'Çok Personelli Destek',
@@ -220,51 +233,52 @@ const translations = {
         },
         branches: {
           title: 'Çok Şubeli Destek',
-          description: 'Tek panelden birden fazla lokasyonu kontrol edin',
+          description: 'Tek panelden birden fazla şubeyi yönetin',
         },
         mobile: {
           title: 'Mobil Uyumlu',
-          description: 'Tüm cihazlar için tam olarak optimize edilmiş',
+          description: 'Tüm cihazlarda düzgün çalışan arayüz',
         },
         admin: {
           title: 'Yönetici Paneli',
           description: 'İşletme ayarlarınız üzerinde tam kontrol',
         },
         reporting: {
-          title: 'Raporlama ve Analitikler',
-          description: 'İşletme metriklerinize ayrıntılı öngörüler',
+          title: 'Raporlama ve Analiz',
+          description: 'İşletmenizle ilgili ayrıntılı istatistikler',
         },
         api: {
           title: 'API ve Entegrasyonlar',
-          description: 'Favori araçlarınız ve platformlarınızla bağlanın',
+          description: 'Kullandığınız araç ve platformlarla bağlantı',
         },
       },
     },
-    // How it works
     howitworks: {
-      title: 'Nasıl Çalışır',
+      title: 'Nasıl Çalışır?',
       subtitle: '3 basit adımda başlayın',
       steps: [
         {
           title: 'Kaydolun',
-          description: 'Hesabınızı oluşturun ve işletme profilinizi dakikalar içinde ayarlayın',
+          description: 'Hesabınızı oluşturun ve işletme profilinizi dakikalar içinde hazırlayın',
         },
         {
-          title: 'Ayarları Özelleştirin',
-          description: 'Hizmetlerinizi, personelini ve uygunluğunuzu yapılandırın',
+          title: 'Ayarları Yapın',
+          description: 'Hizmetlerinizi, personelinizi ve çalışma saatlerinizi belirleyin',
         },
         {
           title: 'Randevu Almaya Başlayın',
-          description: 'Müşterilerinizden randevu almaya başlayın',
+          description: 'Müşterilerinizden çevrimiçi randevu almaya başlayın',
         },
       ],
     },
-    // Pricing
     pricing: {
-      title: 'Basit, Şeffaf Fiyatlandırma',
-      subtitle: 'Sizin için uygun olan planı seçin',
+      title: 'Basit ve Şeffaf Fiyatlandırma',
+      subtitle: 'Size en uygun planı seçin',
+      monthly: 'Aylık',
       toggle: 'Yıllık',
-      description: 'Fiyatlandırmamız şu anda güncellenmektedir. Yakında geliyor.',
+      popular: 'Popüler',
+      button: 'Yakında',
+      description: 'Fiyatlandırmamız şu anda güncellenmektedir. Yakında.',
       plans: [
         {
           name: 'Başlangıç',
@@ -280,9 +294,9 @@ const translations = {
           features: [
             '5 personele kadar',
             'Gelişmiş planlama',
-            'SMS ve E-posta hatırlatmaları',
+            'SMS ve e-posta hatırlatmaları',
             'Çevrimiçi ödemeler',
-            'Analitik paneli',
+            'Analiz paneli',
           ],
         },
         {
@@ -297,48 +311,66 @@ const translations = {
         },
       ],
     },
-    // Trust
     trust: {
-      title: 'Sektör Liderleri Tarafından Güvenilir',
-      subtitle: 'Verileriniz kurumsal düzeyde güvenlik ile güvenledir',
-      compliance: 'KVKK & GDPR Uyumlu',
-      security: 'SSL & Bulut Güvenliği',
-      testimonials: [
+      title: 'Önce Güvenlik ve Gizlilik',
+      subtitle: 'AKRAN, veri güvenliği gözetilerek tasarlanmaktadır',
+      compliance: 'KVKK ve GDPR Gözetilerek Tasarlanıyor',
+      complianceText: 'KVKK ve GDPR ilkelerine uygun olarak yalnızca randevu için gerekli kişisel verilerin toplanması planlanmaktadır.',
+      security: 'SSL ve Güvenli Altyapı',
+      securityText: 'Canlı sistemde şifreli bağlantı (HTTPS) ve role göre erişim kullanılması planlanmaktadır.',
+      audienceTitle: 'AKRAN Kimler İçin?',
+      audiences: [
         {
-          text: 'AKRAN randevu yönetim şeklimizi değiştirdi. Kesinlikle tavsiye ederim!',
-          author: 'Berber Salonu Sahibi',
+          title: 'Berberler',
+          text: 'Müşteriler telefon etmek yerine boş saatleri görüp saniyeler içinde randevu alır.',
         },
         {
-          text: 'Diş kliniğimiz için en kolay çözüm. Hastalar bunu seviyor!',
-          author: 'Diş Kliniği Müdürü',
+          title: 'Kuaför ve Güzellik Salonları',
+          text: 'Birden fazla çalışan ve farklı sürelerdeki hizmetler tek takvimde yönetilir.',
         },
         {
-          text: 'Profesyonel, güvenilir ve uygun fiyatlı. En iyi kararlarımızdan biri.',
-          author: 'Kuaför Salonu Direktörü',
+          title: 'Klinikler ve Danışmanlar',
+          text: 'Aynı çalışana çakışan randevu verilmesi otomatik olarak engellenir.',
         },
       ],
     },
-    // CTA
     cta: {
-      primary: 'Bugün Ücretsiz Deneme Başlatın',
-      secondary: 'Aksiyonda görün',
-      description: 'AKRAN kullanan binlerce işletmeye katılın',
+      primary: 'AKRAN Prototipini İnceleyin',
+      description: 'AKRAN bir bitirme projesidir. Mobil uygulama prototipinin kaynak kodlarını GitHub üzerinden inceleyebilirsiniz.',
+      button: 'Mobil Uygulamayı Gör',
     },
-    // Newsletter
     newsletter: {
       title: 'Güncel Kalın',
       subtitle: 'En son haber ve güncellemeleri e-postanıza alın',
       placeholder: 'E-posta adresinizi girin',
       button: 'Abone Ol',
+      success: 'Teşekkürler! (Demo form: e-posta gönderilmez ve kaydedilmez.)',
     },
-    // Footer
     footer: {
+      tagline: 'Modern işletmeler için akıllı randevu yönetimi.',
+      company: 'Kurumsal',
+      legal: 'Yasal',
+      follow: 'Bizi Takip Edin',
       about: 'Hakkımızda',
       contact: 'İletişim',
       kvkk: 'KVKK / Gizlilik',
       privacy: 'Gizlilik Politikası',
-      terms: 'Hizmet Şartları',
+      terms: 'Kullanım Koşulları',
+      project: 'Bitirme projesi – İstanbul Beykent Üniversitesi, Bilgisayar Mühendisliği',
+      team: 'Hazırlayanlar: Mustafa Yancı, Mustafa Ata · Danışman: Fuat Candan',
       rights: 'Tüm hakları saklıdır',
+    },
+    cookie: {
+      text: 'Bu site yalnızca çerez tercihinizi tarayıcınızda saklar.',
+      accept: 'Kabul Et',
+      decline: 'Reddet',
+    },
+    chat: {
+      title: 'Destek',
+      welcome: 'Merhaba! Size nasıl yardımcı olabiliriz?',
+      reply: 'Mesajınız için teşekkürler. Bu bir demo sohbettir, mesajlar kimseye iletilmez.',
+      placeholder: 'Mesajınızı yazın...',
+      send: 'Gönder',
     },
   },
 }
@@ -352,16 +384,33 @@ type LanguageContextType = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('en')
+  const [language, setLanguageState] = useState<Language>('tr')
+
+  // Daha önce seçilen dil tarayıcıda saklanır ve sayfa yenilense de korunur
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem('akran-language')
+    if (savedLanguage === 'en' || savedLanguage === 'tr') {
+      setLanguageState(savedLanguage)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang)
+    localStorage.setItem('akran-language', lang)
+  }
 
   const t = (key: string): any => {
     const keys = key.split('.')
     let value: any = translations[language]
-    
+
     for (const k of keys) {
       value = value?.[k]
     }
-    
+
     return value || key
   }
 
