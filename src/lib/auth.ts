@@ -1,0 +1,137 @@
+// AKRAN web – basit (demo) hesap sistemi
+// Projede henüz sunucu (backend) olmadığı için hesaplar yalnızca bu tarayıcının
+// localStorage alanında tutulur. Şifreler düz metin değil, kullanıcıya özel
+// rastgele bir "salt" ile SHA-256 özeti (hash) olarak saklanır.
+// Gerçek sistemde bu işlemler sunucuda yapılmalıdır.
+
+export type Role = 'customer' | 'business'
+
+export interface PublicUser {
+  id: string
+  name: string
+  email: string
+  role: Role
+}
+
+interface StoredUser extends PublicUser {
+  salt: string
+  passwordHash: string
+}
+
+const USERS_KEY = 'akran-web-users'
+// Giriş/çıkış olunca menüdeki butonun güncellenmesi için gönderilen olay
+export const AUTH_EVENT = 'akran-auth-change'
+
+function notifyAuthChange() {
+  window.dispatchEvent(new Event(AUTH_EVENT))
+}
+const SESSION_KEY = 'akran-web-session'
+
+// Mobil uygulamadaki demo hesaplarla aynı bilgiler
+const DEMO_USERS: Array<PublicUser & { password: string }> = [
+  { id: 'demo-customer', name: 'Ali Yılmaz', email: 'musteri@akran.com', role: 'customer', password: '123456' },
+  { id: 'demo-business', name: 'Makas Berber', email: 'isletme@akran.com', role: 'business', password: '123456' },
+]
+
+function randomId(): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function hashPassword(password: string, salt: string): Promise<string> {
+  const data = new TextEncoder().encode(salt + password)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+function readUsers(): StoredUser[] {
+  try {
+    const raw = localStorage.getItem(USERS_KEY)
+    return raw ? (JSON.parse(raw) as StoredUser[]) : []
+  } catch {
+    return []
+  }
+}
+
+function writeUsers(users: StoredUser[]) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+}
+
+function toPublic(user: StoredUser): PublicUser {
+  return { id: user.id, name: user.name, email: user.email, role: user.role }
+}
+
+// İlk açılışta demo hesapları (şifreleri hash'lenmiş olarak) ekler
+async function ensureDemoUsers(): Promise<StoredUser[]> {
+  const users = readUsers()
+  let changed = false
+  for (const demo of DEMO_USERS) {
+    if (!users.some((u) => u.email === demo.email)) {
+      const salt = randomId()
+      users.push({
+        id: demo.id,
+        name: demo.name,
+        email: demo.email,
+        role: demo.role,
+        salt,
+        passwordHash: await hashPassword(demo.password, salt),
+      })
+      changed = true
+    }
+  }
+  if (changed) writeUsers(users)
+  return users
+}
+
+export type AuthError = 'invalid' | 'emailTaken'
+
+export async function login(email: string, password: string): Promise<PublicUser | AuthError> {
+  const users = await ensureDemoUsers()
+  const user = users.find((u) => u.email === email.trim().toLowerCase())
+  if (!user) return 'invalid'
+  const hash = await hashPassword(password, user.salt)
+  if (hash !== user.passwordHash) return 'invalid'
+  localStorage.setItem(SESSION_KEY, user.id)
+  notifyAuthChange()
+  return toPublic(user)
+}
+
+export async function register(name: string, email: string, password: string): Promise<PublicUser | AuthError> {
+  const users = await ensureDemoUsers()
+  const normalized = email.trim().toLowerCase()
+  if (users.some((u) => u.email === normalized)) return 'emailTaken'
+  const salt = randomId()
+  const user: StoredUser = {
+    id: randomId(),
+    name: name.trim(),
+    email: normalized,
+    role: 'customer',
+    salt,
+    passwordHash: await hashPassword(password, salt),
+  }
+  writeUsers([...users, user])
+  localStorage.setItem(SESSION_KEY, user.id)
+  notifyAuthChange()
+  return toPublic(user)
+}
+
+export function getCurrentUser(): PublicUser | null {
+  try {
+    const id = localStorage.getItem(SESSION_KEY)
+    if (!id) return null
+    const user = readUsers().find((u) => u.id === id)
+    return user ? toPublic(user) : null
+  } catch {
+    return null
+  }
+}
+
+export function logout() {
+  localStorage.removeItem(SESSION_KEY)
+  notifyAuthChange()
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+}
