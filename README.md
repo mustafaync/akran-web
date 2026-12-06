@@ -9,7 +9,8 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 | **Hazırlayanlar** | Mustafa Yancı, Mustafa Ata |
 | **Danışman** | Fuat Candan |
 | **Canlı site** | https://mustafaync.github.io/akran-web |
-| **Mobil uygulama** | https://github.com/mustafaync/akran-mobil |
+| **Uygulama (web sürümü)** | https://mustafaync.github.io/akran-mobil/ |
+| **Uygulama kaynak kodu** | https://github.com/mustafaync/akran-mobil |
 
 > **Not:** Bu site bir **tanıtım sitesidir**. Randevu oluşturma ve veritabanı bu projede bulunmaz; randevu işlemleri [AKRAN mobil uygulaması](https://github.com/mustafaync/akran-mobil) prototipinde yer alır. Sitedeki bülten, iletişim ve canlı destek bölümleri **demo** amaçlıdır; girilen bilgiler hiçbir yere gönderilmez. Özellikler bölümünde listelenen özelliklerin bir kısmı (SMS, çevrimiçi ödeme, çok şube vb.) planlanan özelliklerdir.
 
@@ -17,7 +18,7 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 
 - **Ana sayfa:** Giriş bölümü, özellikler, nasıl çalışır (3 adım), fiyatlandırma, güvenlik ve hedef kullanıcılar, mobil uygulama bağlantısı, bülten ve alt bilgi
 - **Blog sayfası** (`/blog`)
-- **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası "Hesabım" ekranı gösterilir; randevu işlemleri mobil uygulamadadır.
+- **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası "Hesabım" ekranı gösterilir; buradan uygulamanın web sürümü açılabilir. Randevu işlemleri uygulamadadır.
 - **Yardım ve destek** (`/support`): SSS ve proje bilgilerinin yer aldığı iletişim sekmesi
 - **Türkçe / İngilizce dil desteği:** Menüdeki TR / EN butonlarıyla anlık değişir; seçim tarayıcıda saklanır (varsayılan: Türkçe)
 - **Çerez onayı:** Tercih `localStorage`'da saklanır
