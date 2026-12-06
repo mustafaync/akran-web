@@ -155,8 +155,9 @@ const translations = {
     },
     cta: {
       primary: 'Explore the AKRAN Prototype',
-      description: 'AKRAN is a graduation project. You can review the source code of the mobile app prototype on GitHub.',
-      button: 'View the Mobile App',
+      description: 'AKRAN is a graduation project. You can try the app in your browser with the demo accounts, or review its source code on GitHub.',
+      button: 'Open the App in Browser',
+      code: 'Source Code',
     },
     newsletter: {
       title: 'Stay Updated',
@@ -340,8 +341,9 @@ const translations = {
     },
     cta: {
       primary: 'AKRAN Prototipini İnceleyin',
-      description: 'AKRAN bir bitirme projesidir. Mobil uygulama prototipinin kaynak kodlarını GitHub üzerinden inceleyebilirsiniz.',
-      button: 'Mobil Uygulamayı Gör',
+      description: 'AKRAN bir bitirme projesidir. Uygulamayı demo hesaplarla tarayıcıda deneyebilir veya kaynak kodlarını GitHub üzerinden inceleyebilirsiniz.',
+      button: 'Uygulamayı Web\'de Aç',
+      code: 'Kaynak Kodu',
     },
     newsletter: {
       title: 'Güncel Kalın',
