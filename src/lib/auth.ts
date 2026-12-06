@@ -10,7 +10,9 @@ export interface PublicUser {
   id: string
   name: string
   email: string
+  phone: string
   role: Role
+  businessId?: string // işletme hesabı hangi işletmenin sahibi
 }
 
 interface StoredUser extends PublicUser {
@@ -18,7 +20,7 @@ interface StoredUser extends PublicUser {
   passwordHash: string
 }
 
-const USERS_KEY = 'akran-web-users'
+const USERS_KEY = 'akran-web-users-v2'
 // Giriş/çıkış olunca menüdeki butonun güncellenmesi için gönderilen olay
 export const AUTH_EVENT = 'akran-auth-change'
 
@@ -29,8 +31,8 @@ const SESSION_KEY = 'akran-web-session'
 
 // Mobil uygulamadaki demo hesaplarla aynı bilgiler
 const DEMO_USERS: Array<PublicUser & { password: string }> = [
-  { id: 'demo-customer', name: 'Ali Yılmaz', email: 'musteri@akran.com', role: 'customer', password: '123456' },
-  { id: 'demo-business', name: 'Makas Berber', email: 'isletme@akran.com', role: 'business', password: '123456' },
+  { id: 'u1', name: 'Ali Yılmaz', email: 'musteri@akran.com', phone: '0532 111 22 33', role: 'customer', password: '123456' },
+  { id: 'u2', name: 'Ahmet Usta', email: 'isletme@akran.com', phone: '0216 555 10 20', role: 'business', businessId: 'b1', password: '123456' },
 ]
 
 function randomId(): string {
@@ -59,7 +61,7 @@ function writeUsers(users: StoredUser[]) {
 }
 
 function toPublic(user: StoredUser): PublicUser {
-  return { id: user.id, name: user.name, email: user.email, role: user.role }
+  return { id: user.id, name: user.name, email: user.email, phone: user.phone || '', role: user.role, businessId: user.businessId }
 }
 
 // İlk açılışta demo hesapları (şifreleri hash'lenmiş olarak) ekler
@@ -73,7 +75,9 @@ async function ensureDemoUsers(): Promise<StoredUser[]> {
         id: demo.id,
         name: demo.name,
         email: demo.email,
+        phone: demo.phone,
         role: demo.role,
+        businessId: demo.businessId,
         salt,
         passwordHash: await hashPassword(demo.password, salt),
       })
@@ -97,7 +101,7 @@ export async function login(email: string, password: string): Promise<PublicUser
   return toPublic(user)
 }
 
-export async function register(name: string, email: string, password: string): Promise<PublicUser | AuthError> {
+export async function register(name: string, email: string, password: string, phone = ''): Promise<PublicUser | AuthError> {
   const users = await ensureDemoUsers()
   const normalized = email.trim().toLowerCase()
   if (users.some((u) => u.email === normalized)) return 'emailTaken'
@@ -106,6 +110,7 @@ export async function register(name: string, email: string, password: string): P
     id: randomId(),
     name: name.trim(),
     email: normalized,
+    phone: phone.trim(),
     role: 'customer',
     salt,
     passwordHash: await hashPassword(password, salt),
@@ -125,6 +130,23 @@ export function getCurrentUser(): PublicUser | null {
   } catch {
     return null
   }
+}
+
+// Profil güncelleme (ad soyad, telefon)
+export function updateProfile(id: string, data: { name: string; phone: string }): PublicUser | null {
+  const users = readUsers()
+  const user = users.find((u) => u.id === id)
+  if (!user) return null
+  user.name = data.name.trim()
+  user.phone = data.phone.trim()
+  writeUsers(users)
+  notifyAuthChange()
+  return toPublic(user)
+}
+
+// Sayfa açılışında demo hesapların hazır olmasını sağlar
+export async function prepareAccounts() {
+  await ensureDemoUsers()
 }
 
 export function logout() {
