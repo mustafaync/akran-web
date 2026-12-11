@@ -6,8 +6,7 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 |---|---|
 | **Üniversite** | İstanbul Beykent Üniversitesi |
 | **Bölüm** | Bilgisayar Mühendisliği |
-| **Hazırlayanlar** | Mustafa Yancı, Mustafa Ata |
-| **Danışman** | Fuat Candan |
+| **Hazırlayan** | Mustafa Yancı |
 | **Canlı site** | https://mustafaync.github.io/akran-web |
 | **Uygulama (web sürümü)** | https://mustafaync.github.io/akran-mobil/ |
 | **Uygulama kaynak kodu** | https://github.com/mustafaync/akran-mobil |
@@ -22,13 +21,23 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 - **Web paneli** (`/panel`): Masaüstü için sol menü, üst bilgi çubuğu ve kontrol paneli (Genel Bakış) içeren arayüz. Giriş yapan kullanıcının rolüne göre müşteri veya işletme paneli açılır.
   - *Bildirimler:* Yeni randevu talebinde işletmeye; işletme onaylayınca/iptal edince müşteriye; müşteri iptal edince işletmeye bildirim düşer. Okunmamış bildirim sayısı menüde ve zil simgesinde görünür.
   - *Müşteri:* işletmeleri arama ve kategoriye göre filtreleme, işletme detayı, hizmet → çalışan → tarih → saat seçerek randevu alma, dolu saatte en yakın 3 boş saatin önerilmesi, kapalı günde ilk uygun zamanın önerilmesi, Randevularım (yaklaşan / geçmiş-iptal) ve iptal, profil düzenleme.
-  - *İşletme:* gelen randevuları onaylama/iptal etme, çalışanlara göre günlük takvim, hizmet ekleme/düzenleme/silme, çalışma saatleri ve açık günler.
+  - *İşletme:* gelen randevuları onaylama/iptal etme, "tamamlandı" ve "gelmedi" olarak işaretleme, çalışanlara göre günlük ve haftalık takvim, hizmet ekleme/düzenleme/silme, çalışan ekleme/düzenleme/silme (hangi hizmeti verdiği seçilebilir), işletme bilgilerini düzenleme, çalışma saatleri ve açık günler.
+  - *Müşteri (ek):* hesabı silme; silinince geçmiş randevulardaki ad "Silinmiş kullanıcı" olarak değiştirilir.
+  - *Sistem yöneticisi* (yonetici@akran.com, şifre: 123456): işletmeleri ve kullanıcıları listeler, pasifleştirir/aktifleştirir. Pasif işletme müşterilere gösterilmez, pasif kullanıcı giriş yapamaz.
   - Randevu algoritması (`src/lib/booking.ts`) mobil uygulamadaki ile aynı mantıktadır: aynı çalışana süresi çakışan randevu verilmez, kaydetmeden önce kontrol tekrar yapılır.
 - **Giriş / kayıt sayfası** (`/login`): Demo hesaplarla (musteri@akran.com / isletme@akran.com, şifre: 123456) veya yeni kayıtla giriş yapılır. Sunucu olmadığı için hesaplar yalnızca kullanılan tarayıcının `localStorage` alanında tutulur; şifreler düz metin değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Giriş sonrası web paneline yönlendirilir.
 - **Yardım ve destek** (`/support`): SSS ve proje bilgilerinin yer aldığı iletişim sekmesi
 - **Türkçe / İngilizce dil desteği:** Menüdeki TR / EN butonlarıyla anlık değişir; seçim tarayıcıda saklanır (varsayılan: Türkçe)
 - **Çerez onayı:** Tercih `localStorage`'da saklanır
 - **Duyarlı tasarım:** Telefon, tablet ve masaüstünde düzgün görünür
+
+## Testler
+
+```bash
+npm test
+```
+
+`tests/booking.test.ts` dosyasında randevu çakışması, çalışma günü ve boş saat hesabı için basit testler vardır (aynı çalışana aynı saat ikinci kez verilmez, iptal edilen saat tekrar alınabilir vb.).
 
 ## Kullanılan Teknolojiler
 
