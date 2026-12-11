@@ -46,12 +46,6 @@ export default function Support() {
       valueEn: 'Mustafa Yancı',
       valueTr: 'Mustafa Yancı',
     },
-    {
-      titleEn: 'University',
-      titleTr: 'Üniversite',
-      valueEn: 'İstanbul Beykent University, Computer Engineering',
-      valueTr: 'İstanbul Beykent Üniversitesi, Bilgisayar Mühendisliği',
-    },
   ]
 
   return (
