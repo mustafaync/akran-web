@@ -88,6 +88,8 @@ export default function LoginPage() {
     setBusy(false)
     if (result === 'invalid') {
       setError(L('E-posta veya şifre hatalı.', 'Email or password is incorrect.'))
+    } else if (result === 'disabled') {
+      setError(L('Bu hesap pasif durumda. Lütfen yöneticiyle iletişime geçin.', 'This account is disabled. Please contact the administrator.'))
     } else if (result === 'emailTaken') {
       setError(L('Bu e-posta ile kayıtlı bir hesap zaten var.', 'An account with this email already exists.'))
     } else {
@@ -135,7 +137,7 @@ export default function LoginPage() {
                   </p>
                   <p className="text-gray-600 break-all">{user.email}</p>
                   <p className="text-sm font-semibold text-akran-600">
-                    {user.role === 'business' ? L('İşletme hesabı', 'Business account') : L('Müşteri hesabı', 'Customer account')}
+                    {user.role === 'business' ? L('İşletme hesabı', 'Business account') : user.role === 'admin' ? L('Yönetici hesabı', 'Admin account') : L('Müşteri hesabı', 'Customer account')}
                   </p>
                 </div>
               </div>
