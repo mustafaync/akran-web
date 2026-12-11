@@ -11,7 +11,7 @@ import {
   sortAppointments,
   timeToMinutes,
 } from '@/lib/booking'
-import { Business, deleteService, getAppointments, getServices, saveService, Service, updateAppointmentStatus, updateWorkingHours } from '@/lib/store'
+import { Business, deleteEmployee, deleteService, getAppointments, getServices, saveEmployee, saveService, Service, updateAppointmentStatus, updateBusinessInfo, updateWorkingHours } from '@/lib/store'
 import { FormEvent, useMemo, useState } from 'react'
 import { AppointmentCard, btnDanger, btnOutline, btnPrimary, Card, Chip, Empty, inputClass, StatusBadge, useL } from './ui'
 
@@ -36,6 +36,8 @@ export function BusinessAppointments({ business }: { business: Business }) {
       <div className="flex flex-wrap gap-2 mb-5">
         <Chip active={filter === 'pending'} onClick={() => setFilter('pending')}>{L('Onay bekleyen', 'Pending')} ({count('pending')})</Chip>
         <Chip active={filter === 'approved'} onClick={() => setFilter('approved')}>{L('Onaylanan', 'Approved')} ({count('approved')})</Chip>
+        <Chip active={filter === 'completed'} onClick={() => setFilter('completed')}>{L('Tamamlanan', 'Completed')} ({count('completed')})</Chip>
+        <Chip active={filter === 'noshow'} onClick={() => setFilter('noshow')}>{L('Gelmedi', 'No-show')} ({count('noshow')})</Chip>
         <Chip active={filter === 'cancelled'} onClick={() => setFilter('cancelled')}>{L('İptal', 'Cancelled')} ({count('cancelled')})</Chip>
         <Chip active={filter === 'all'} onClick={() => setFilter('all')}>{L('Tümü', 'All')} ({all.length})</Chip>
       </div>
@@ -49,9 +51,11 @@ export function BusinessAppointments({ business }: { business: Business }) {
               item={a}
               showCustomer
               actions={
-                a.status === 'cancelled' ? undefined : (
+                a.status === 'cancelled' || a.status === 'completed' || a.status === 'noshow' ? undefined : (
                   <>
                     {a.status === 'pending' && <button className={btnPrimary} onClick={() => change(a.id, 'approved')}>{L('Onayla', 'Approve')}</button>}
+                    {a.status === 'approved' && <button className={btnPrimary} onClick={() => change(a.id, 'completed')}>{L('Tamamlandı', 'Completed')}</button>}
+                    {a.status === 'approved' && <button className={btnOutline} onClick={() => change(a.id, 'noshow')}>{L('Gelmedi', 'No-show')}</button>}
                     <button className={btnDanger} onClick={() => change(a.id, 'cancelled')}>{L('İptal Et', 'Cancel')}</button>
                   </>
                 )
@@ -68,23 +72,29 @@ export function BusinessCalendar({ business }: { business: Business }) {
   const { L, tr } = useL()
   const today = getTodayKey()
   const [date, setDate] = useState(today)
+  const [view, setView] = useState<'day' | 'week'>('day')
   const dayItems = sortAppointments(getAppointments().filter((a) => a.businessId === business.id && a.date === date && a.status !== 'cancelled'))
 
   return (
     <div>
       <h2 className="text-2xl font-bold text-gray-900 mb-4">{L('Günlük Takvim', 'Daily Calendar')}</h2>
+      <div className="flex gap-2 mb-4">
+        <Chip active={view === 'day'} onClick={() => setView('day')}>{L('Günlük', 'Daily')}</Chip>
+        <Chip active={view === 'week'} onClick={() => setView('week')}>{L('Haftalık', 'Weekly')}</Chip>
+      </div>
       <Card className="flex items-center justify-between gap-3 mb-4">
-        <button aria-label={L('Önceki gün', 'Previous day')} className={btnOutline} onClick={() => setDate(addDays(date, -1))}>←</button>
+        <button aria-label={L('Önceki gün', 'Previous day')} className={btnOutline} onClick={() => setDate(addDays(date, view === 'week' ? -7 : -1))}>←</button>
         <div className="text-center">
           <p className="font-bold text-gray-900">{formatDateLong(date, tr)}</p>
           {date !== today && <button className="text-sm text-akran-600 font-semibold hover:underline" onClick={() => setDate(today)}>{L('Bugüne dön', 'Back to today')}</button>}
         </div>
-        <button aria-label={L('Sonraki gün', 'Next day')} className={btnOutline} onClick={() => setDate(addDays(date, 1))}>→</button>
+        <button aria-label={L('Sonraki gün', 'Next day')} className={btnOutline} onClick={() => setDate(addDays(date, view === 'week' ? 7 : 1))}>→</button>
       </Card>
-      <p className="text-sm text-gray-600 mb-4">
+      {view === 'week' && <WeekList business={business} startDate={date} />}
+      {view === 'day' && <p className="text-sm text-gray-600 mb-4">
         {L('Çalışma saatleri', 'Working hours')}: {business.workingHours.start} - {business.workingHours.end} · <b>{dayItems.length} {L('randevu', 'appointments')}</b>
-      </p>
-      <div className="grid md:grid-cols-2 gap-4">
+      </p>}
+      {view === 'day' && <div className="grid md:grid-cols-2 gap-4">
         {business.employees.map((e) => {
           const items = dayItems.filter((a) => a.employeeId === e.id)
           return (
@@ -95,7 +105,7 @@ export function BusinessCalendar({ business }: { business: Business }) {
               ) : (
                 <div className="space-y-2">
                   {items.map((a) => (
-                    <div key={a.id} className={`flex gap-3 rounded-lg p-3 border-l-4 ${a.status === 'approved' ? 'bg-akran-50 border-akran-500' : 'bg-amber-50 border-amber-400'}`}>
+                    <div key={a.id} className={`flex gap-3 rounded-lg p-3 border-l-4 ${a.status === 'pending' ? 'bg-amber-50 border-amber-400' : 'bg-akran-50 border-akran-500'}`}>
                       <div className="text-sm font-bold text-gray-900 w-24 flex-shrink-0">{a.startTime} - {a.endTime}</div>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-gray-900">{a.customerName}</p>
@@ -109,7 +119,37 @@ export function BusinessCalendar({ business }: { business: Business }) {
             </Card>
           )
         })}
-      </div>
+      </div>}
+    </div>
+  )
+}
+
+// Haftalık görünüm: seçilen günden başlayarak 7 günün randevuları
+function WeekList({ business, startDate }: { business: Business; startDate: string }) {
+  const { L, tr } = useL()
+  const days = Array.from({ length: 7 }, (_, i) => addDays(startDate, i))
+  const all = getAppointments().filter((a) => a.businessId === business.id && a.status !== 'cancelled')
+  return (
+    <div className="space-y-3">
+      {days.map((d) => {
+        const items = sortAppointments(all.filter((a) => a.date === d))
+        return (
+          <Card key={d}>
+            <p className="font-bold text-gray-900 mb-2">{formatDateLong(d, tr)} <span className="text-sm font-normal text-gray-500">({items.length})</span></p>
+            {items.length === 0 ? (
+              <p className="text-sm text-gray-500">{L('Randevu yok.', 'No appointments.')}</p>
+            ) : (
+              <ul className="text-sm space-y-1">
+                {items.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center gap-2">
+                    <b>{a.startTime}-{a.endTime}</b> {a.customerName} · {a.serviceName} · {a.employeeName} <StatusBadge status={a.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        )
+      })}
     </div>
   )
 }
@@ -277,5 +317,164 @@ export function BusinessHours({ business, onSaved }: { business: Business; onSav
         <button className={`${btnPrimary} w-full py-3`} onClick={save}>{L('Kaydet', 'Save')}</button>
       </Card>
     </div>
+  )
+}
+
+// ---------------- ÇALIŞANLAR ----------------
+export function BusinessEmployees({ business, onSaved }: { business: Business; onSaved: () => void }) {
+  const { L } = useL()
+  const services = getServices(business.id)
+  const [name, setName] = useState('')
+  const [chosen, setChosen] = useState<string[]>([])
+  const [editId, setEditId] = useState<string | null>(null)
+  const [message, setMessage] = useState('')
+
+  const toggle = (id: string) => setChosen((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
+
+  const clear = () => {
+    setName('')
+    setChosen([])
+    setEditId(null)
+  }
+
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (name.trim().length < 2) {
+      setMessage(L('Çalışan adı en az 2 karakter olmalı.', 'Employee name must be at least 2 characters.'))
+      return
+    }
+    saveEmployee(business.id, { id: editId || undefined, name: name.trim(), serviceIds: chosen })
+    clear()
+    setMessage('')
+    onSaved()
+  }
+
+  const edit = (id: string) => {
+    const emp = business.employees.find((x) => x.id === id)
+    if (!emp) return
+    setEditId(id)
+    setName(emp.name)
+    setChosen(emp.serviceIds || [])
+  }
+
+  const remove = (id: string) => {
+    if (business.employees.length <= 1) {
+      setMessage(L('En az bir çalışan kalmalıdır.', 'At least one employee must remain.'))
+      return
+    }
+    if (!window.confirm(L('Çalışan silinsin mi?', 'Delete this employee?'))) return
+    if (!deleteEmployee(business.id, id)) {
+      setMessage(L('Bu çalışanın ileri tarihli randevuları var, silinemez.', 'This employee has upcoming appointments and cannot be deleted.'))
+      return
+    }
+    setMessage('')
+    onSaved()
+  }
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-900 mb-4">{L('Çalışanlar', 'Employees')}</h2>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="space-y-3">
+          {business.employees.map((e) => (
+            <Card key={e.id} className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold text-gray-900">👤 {e.name}</p>
+                <p className="text-sm text-gray-600">
+                  {e.serviceIds && e.serviceIds.length > 0
+                    ? services.filter((s) => e.serviceIds!.includes(s.id)).map((s) => s.name).join(', ')
+                    : L('Tüm hizmetler', 'All services')}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button className={btnOutline} onClick={() => edit(e.id)}>{L('Düzenle', 'Edit')}</button>
+                <button className={btnDanger} onClick={() => remove(e.id)}>{L('Sil', 'Delete')}</button>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <form onSubmit={save} noValidate>
+          <Card className="space-y-4">
+            <h3 className="font-bold text-gray-900">{editId ? L('Çalışanı Düzenle', 'Edit Employee') : L('Yeni Çalışan', 'New Employee')}</h3>
+            <div>
+              <label htmlFor="emp-name" className="block text-sm font-semibold text-gray-900 mb-2">{L('Ad Soyad', 'Full Name')}</label>
+              <input id="emp-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gray-900 mb-2">{L('Verdiği hizmetler (boşsa hepsi)', 'Services (empty = all)')}</p>
+              <div className="flex flex-wrap gap-2">
+                {services.map((s) => <Chip key={s.id} active={chosen.includes(s.id)} onClick={() => toggle(s.id)}>{s.name}</Chip>)}
+              </div>
+            </div>
+            {message && <p role="status" className="text-sm rounded-lg p-3 border bg-red-50 border-red-200 text-red-700">{message}</p>}
+            <div className="flex gap-2">
+              <button type="submit" className={`${btnPrimary} flex-1`}>{editId ? L('Kaydet', 'Save') : L('Ekle', 'Add')}</button>
+              {editId && <button type="button" className={btnOutline} onClick={clear}>{L('Vazgeç', 'Cancel')}</button>}
+            </div>
+          </Card>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ---------------- İŞLETME BİLGİLERİ ----------------
+export function BusinessInfo({ business, onSaved }: { business: Business; onSaved: () => void }) {
+  const { L } = useL()
+  const [form, setForm] = useState({
+    name: business.name,
+    category: business.category,
+    address: business.address,
+    phone: business.phone,
+    description: business.description,
+  })
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const change = (key: keyof typeof form, value: string) => {
+    setForm({ ...form, [key]: value })
+    setMessage(null)
+  }
+
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (form.name.trim().length < 2) {
+      setMessage({ ok: false, text: L('İşletme adı en az 2 karakter olmalı.', 'Business name must be at least 2 characters.') })
+      return
+    }
+    updateBusinessInfo(business.id, {
+      name: form.name.trim(),
+      category: form.category.trim(),
+      address: form.address.trim(),
+      phone: form.phone.trim(),
+      description: form.description.trim(),
+    })
+    setMessage({ ok: true, text: L('İşletme bilgileri güncellendi.', 'Business information updated.') })
+    onSaved()
+  }
+
+  const fields: Array<[keyof typeof form, string, string]> = [
+    ['name', 'İşletme adı', 'Business name'],
+    ['category', 'Sektör', 'Category'],
+    ['address', 'Adres', 'Address'],
+    ['phone', 'Telefon', 'Phone'],
+    ['description', 'Açıklama', 'Description'],
+  ]
+
+  return (
+    <form onSubmit={save} noValidate className="max-w-xl">
+      <h2 className="text-2xl font-bold text-gray-900 mb-4">{L('İşletme Bilgileri', 'Business Information')}</h2>
+      <Card className="space-y-4">
+        {fields.map(([key, tr, en]) => (
+          <div key={key}>
+            <label htmlFor={`bi-${key}`} className="block text-sm font-semibold text-gray-900 mb-2">{L(tr, en)}</label>
+            <input id={`bi-${key}`} className={inputClass} value={form[key]} onChange={(e) => change(key, e.target.value)} />
+          </div>
+        ))}
+        {message && (
+          <p role="status" className={`text-sm rounded-lg p-3 border ${message.ok ? 'bg-akran-50 border-akran-200 text-akran-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{message.text}</p>
+        )}
+        <button type="submit" className={`${btnPrimary} w-full py-3`}>{L('Kaydet', 'Save')}</button>
+      </Card>
+    </form>
   )
 }
