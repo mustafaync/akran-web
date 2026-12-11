@@ -48,6 +48,8 @@ export function StatusBadge({ status }: { status: AppointmentStatus }) {
     pending: { text: L('Onay bekliyor', 'Pending'), cls: 'bg-amber-100 text-amber-800' },
     approved: { text: L('Onaylandı', 'Approved'), cls: 'bg-akran-100 text-akran-800' },
     cancelled: { text: L('İptal edildi', 'Cancelled'), cls: 'bg-red-100 text-red-700' },
+    completed: { text: L('Tamamlandı', 'Completed'), cls: 'bg-blue-100 text-blue-800' },
+    noshow: { text: L('Gelmedi', 'No-show'), cls: 'bg-gray-200 text-gray-700' },
   }
   return <span className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${map[status].cls}`}>{map[status].text}</span>
 }
