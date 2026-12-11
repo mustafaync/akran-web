@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'AKRAN – Akıllı Kolay Randevu',
-  description: 'AKRAN, randevuyla çalışan işletmeler için akıllı randevu yönetimi bitirme projesidir.',
+  description: 'AKRAN, randevuyla çalışan işletmeler için akıllı randevu yönetimidir.',
   keywords: 'randevu, rezervasyon, berber, kuaför, AKRAN',
 }
 
