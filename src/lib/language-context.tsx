@@ -178,7 +178,7 @@ const translations = {
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
       project: 'Graduation project – İstanbul Beykent University, Computer Engineering',
-      team: 'Prepared by: Mustafa Yancı, Mustafa Ata · Advisor: Fuat Candan',
+      team: 'Prepared by: Mustafa Yancı',
       rights: 'All rights reserved',
     },
     cookie: {
@@ -365,7 +365,7 @@ const translations = {
       privacy: 'Gizlilik Politikası',
       terms: 'Kullanım Koşulları',
       project: 'Bitirme projesi – İstanbul Beykent Üniversitesi, Bilgisayar Mühendisliği',
-      team: 'Hazırlayanlar: Mustafa Yancı, Mustafa Ata · Danışman: Fuat Candan',
+      team: 'Hazırlayan: Mustafa Yancı',
       rights: 'Tüm hakları saklıdır',
     },
     cookie: {
