@@ -156,7 +156,7 @@ const translations = {
     },
     cta: {
       primary: 'Explore the AKRAN Prototype',
-      description: 'AKRAN is a graduation project. You can try the app in your browser with the demo accounts, or review its source code on GitHub.',
+      description: 'You can try the app in your browser with the demo accounts, or review its source code on GitHub.',
       button: 'Open the App in Browser',
       code: 'Source Code',
     },
@@ -177,7 +177,6 @@ const translations = {
       kvkk: 'KVKK / Privacy',
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
-      project: 'Graduation project – İstanbul Beykent University, Computer Engineering',
       team: 'Prepared by: Mustafa Yancı',
       rights: 'All rights reserved',
     },
@@ -343,7 +342,7 @@ const translations = {
     },
     cta: {
       primary: 'AKRAN Prototipini İnceleyin',
-      description: 'AKRAN bir bitirme projesidir. Uygulamayı demo hesaplarla tarayıcıda deneyebilir veya kaynak kodlarını GitHub üzerinden inceleyebilirsiniz.',
+      description: 'Uygulamayı demo hesaplarla tarayıcıda deneyebilir veya kaynak kodlarını GitHub üzerinden inceleyebilirsiniz.',
       button: 'Uygulamayı Web\'de Aç',
       code: 'Kaynak Kodu',
     },
@@ -364,7 +363,6 @@ const translations = {
       kvkk: 'KVKK / Gizlilik',
       privacy: 'Gizlilik Politikası',
       terms: 'Kullanım Koşulları',
-      project: 'Bitirme projesi – İstanbul Beykent Üniversitesi, Bilgisayar Mühendisliği',
       team: 'Hazırlayan: Mustafa Yancı',
       rights: 'Tüm hakları saklıdır',
     },
