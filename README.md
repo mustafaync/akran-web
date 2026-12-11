@@ -4,8 +4,6 @@ Randevuyla çalışan berber, kuaför, güzellik salonu ve benzeri işletmelere 
 
 | | |
 |---|---|
-| **Üniversite** | İstanbul Beykent Üniversitesi |
-| **Bölüm** | Bilgisayar Mühendisliği |
 | **Hazırlayan** | Mustafa Yancı |
 | **Canlı site** | https://mustafaync.github.io/akran-web |
 | **Uygulama (web sürümü)** | https://mustafaync.github.io/akran-mobil/ |
