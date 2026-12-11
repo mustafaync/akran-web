@@ -87,7 +87,6 @@ export function Footer() {
 
         {/* Divider */}
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
-          <p className="mb-2">{t('footer.project')}</p>
           <p className="mb-4">{t('footer.team')}</p>
           <p>© 2026 AKRAN. {t('footer.rights')}</p>
         </div>
