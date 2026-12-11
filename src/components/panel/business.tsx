@@ -77,7 +77,7 @@ export function BusinessCalendar({ business }: { business: Business }) {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-900 mb-4">{L('Günlük Takvim', 'Daily Calendar')}</h2>
+      <h2 className="text-2xl font-bold text-gray-900 mb-4">{view === 'week' ? L('Haftalık Takvim', 'Weekly Calendar') : L('Günlük Takvim', 'Daily Calendar')}</h2>
       <div className="flex gap-2 mb-4">
         <Chip active={view === 'day'} onClick={() => setView('day')}>{L('Günlük', 'Daily')}</Chip>
         <Chip active={view === 'week'} onClick={() => setView('week')}>{L('Haftalık', 'Weekly')}</Chip>
