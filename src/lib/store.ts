@@ -20,6 +20,7 @@ import {
 export interface Employee {
   id: string
   name: string
+  serviceIds?: string[] // verebildiği hizmetler (boşsa tüm hizmetleri verir)
 }
 
 export interface Business {
@@ -32,6 +33,7 @@ export interface Business {
   rating: number
   workingHours: WorkingHours
   employees: Employee[]
+  active?: boolean // false ise müşterilere gösterilmez
 }
 
 export interface Service {
@@ -137,6 +139,8 @@ export function resetData() {
 }
 
 export const getBusinesses = (): Business[] => read(KEYS.businesses, [] as Business[])
+// Müşteri ekranında yalnızca aktif işletmeler listelenir
+export const getActiveBusinesses = (): Business[] => getBusinesses().filter((b) => b.active !== false)
 export const getBusiness = (id: string) => getBusinesses().find((b) => b.id === id) || null
 export const getServices = (businessId: string): Service[] =>
   read(KEYS.services, [] as Service[]).filter((s) => s.businessId === businessId)
@@ -157,6 +161,58 @@ export function deleteService(id: string) {
 
 export function updateWorkingHours(businessId: string, workingHours: WorkingHours) {
   write(KEYS.businesses, getBusinesses().map((b) => (b.id === businessId ? { ...b, workingHours } : b)))
+}
+
+// İşletme bilgilerini (ad, sektör, adres, telefon, açıklama) günceller
+export function updateBusinessInfo(
+  businessId: string,
+  info: { name: string; category: string; address: string; phone: string; description: string }
+) {
+  write(KEYS.businesses, getBusinesses().map((b) => (b.id === businessId ? { ...b, ...info } : b)))
+  // eski randevulardaki işletme adı da güncellensin
+  write(KEYS.appointments, getAppointments().map((a) => (a.businessId === businessId ? { ...a, businessName: info.name } : a)))
+}
+
+// Sistem yöneticisi işletmeyi pasifleştirir / tekrar açar
+export function setBusinessActive(businessId: string, active: boolean) {
+  write(KEYS.businesses, getBusinesses().map((b) => (b.id === businessId ? { ...b, active } : b)))
+}
+
+// Çalışan ekleme / düzenleme / silme
+export function saveEmployee(businessId: string, emp: { id?: string; name: string; serviceIds?: string[] }) {
+  write(
+    KEYS.businesses,
+    getBusinesses().map((b) => {
+      if (b.id !== businessId) return b
+      if (emp.id) {
+        return { ...b, employees: b.employees.map((e) => (e.id === emp.id ? { ...e, name: emp.name, serviceIds: emp.serviceIds } : e)) }
+      }
+      return { ...b, employees: [...b.employees, { id: createId('e'), name: emp.name, serviceIds: emp.serviceIds }] }
+    })
+  )
+}
+
+// Çalışanın bugünden sonraki aktif randevusu varsa silinmez (false döner)
+export function deleteEmployee(businessId: string, employeeId: string): boolean {
+  const today = getTodayKey()
+  const hasFuture = getAppointments().some(
+    (a) => a.employeeId === employeeId && a.date >= today && (a.status === 'pending' || a.status === 'approved')
+  )
+  if (hasFuture) return false
+  write(
+    KEYS.businesses,
+    getBusinesses().map((b) => (b.id === businessId ? { ...b, employees: b.employees.filter((e) => e.id !== employeeId) } : b))
+  )
+  return true
+}
+
+// Müşteri hesabını silerken randevulardaki kişisel bilgiler anonimleştirilir (FOG-08)
+export function anonymizeCustomer(userId: string) {
+  write(
+    KEYS.appointments,
+    getAppointments().map((a) => (a.customerId === userId ? { ...a, customerId: 'silinmis', customerName: 'Silinmiş kullanıcı' } : a))
+  )
+  write(NOTIFY_KEY, read(NOTIFY_KEY, [] as AppNotification[]).filter((n) => n.targetUserId !== userId))
 }
 
 export class BookingError extends Error {
@@ -254,6 +310,8 @@ export function notifyBooking(a: Appointment) {
 
 // by: işlemi kim yaptı
 export function notifyStatusChange(a: Appointment, status: AppointmentStatus, by: 'customer' | 'business') {
+  // tamamlandı / gelmedi durumlarında bildirim gönderilmez
+  if (status !== 'approved' && status !== 'cancelled') return
   if (by === 'business') {
     addNotification({
       targetUserId: a.customerId,
