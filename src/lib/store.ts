@@ -94,15 +94,20 @@ const SAMPLE_SERVICES: Service[] = [
   { id: 's11', businessId: 'b4', name: 'Çocuk Tıraşı', duration: 30, price: 200 },
 ]
 
+// Örnek randevular işletmenin kapalı olduğu Pazar gününe denk gelmesin
+function skipSunday(date: string): string {
+  return new Date(date + 'T12:00:00').getDay() === 0 ? addDays(date, 1) : date
+}
+
 function sampleAppointments(): Appointment[] {
   const today = getTodayKey()
-  const tomorrow = addDays(today, 1)
+  const tomorrow = skipSunday(addDays(today, 1))
   const base = { businessId: 'b1', businessName: 'Makas Berber' }
   return [
     { ...base, id: 'a1', customerId: 'u1', customerName: 'Ali Yılmaz', serviceId: 's1', serviceName: 'Saç Kesimi', price: 300, employeeId: 'e1', employeeName: 'Ahmet Usta', date: tomorrow, startTime: '14:00', endTime: '14:30', status: 'approved' },
     { ...base, id: 'a2', customerId: 'u3', customerName: 'Mehmet Demir', serviceId: 's3', serviceName: 'Saç + Sakal', price: 400, employeeId: 'e1', employeeName: 'Ahmet Usta', date: tomorrow, startTime: '15:00', endTime: '16:00', status: 'pending' },
     { ...base, id: 'a3', customerId: 'u4', customerName: 'Can Öztürk', serviceId: 's2', serviceName: 'Sakal Tıraşı', price: 150, employeeId: 'e2', employeeName: 'Emre Kaya', date: tomorrow, startTime: '11:00', endTime: '11:30', status: 'pending' },
-    { ...base, id: 'a4', customerId: 'u5', customerName: 'Burak Şahin', serviceId: 's1', serviceName: 'Saç Kesimi', price: 300, employeeId: 'e1', employeeName: 'Ahmet Usta', date: addDays(today, 2), startTime: '10:00', endTime: '10:30', status: 'approved' },
+    { ...base, id: 'a4', customerId: 'u5', customerName: 'Burak Şahin', serviceId: 's1', serviceName: 'Saç Kesimi', price: 300, employeeId: 'e1', employeeName: 'Ahmet Usta', date: skipSunday(addDays(today, 2)), startTime: '10:00', endTime: '10:30', status: 'approved' },
   ]
 }
 
