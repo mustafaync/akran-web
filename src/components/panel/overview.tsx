@@ -20,7 +20,7 @@ export function CustomerOverview({ user, go }: { user: PublicUser; go: (tab: 'br
   const { L } = useL()
   const today = getTodayKey()
   const mine = sortAppointments(getAppointments().filter((a) => a.customerId === user.id))
-  const upcoming = mine.filter((a) => a.status !== 'cancelled' && a.date >= today)
+  const upcoming = mine.filter((a) => (a.status === 'pending' || a.status === 'approved') && a.date >= today)
   const unread = getNotifications(user).filter((n) => !n.read).length
   const next = upcoming[0]
 
@@ -61,7 +61,7 @@ export function BusinessOverview({ user, business, go }: { user: PublicUser; bus
   const todayList = active.filter((a) => a.date === today)
   const pending = active.filter((a) => a.status === 'pending' && a.date >= today)
   const week = active.filter((a) => a.date >= today && a.date <= weekEnd)
-  const weekIncome = week.filter((a) => a.status === 'approved').reduce((sum, a) => sum + a.price, 0)
+  const weekIncome = week.filter((a) => a.status === 'approved' || a.status === 'completed').reduce((sum, a) => sum + a.price, 0)
   const unread = getNotifications(user).filter((n) => !n.read).length
 
   return (

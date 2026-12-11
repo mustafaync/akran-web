@@ -22,7 +22,7 @@ import {
   BookingError,
   createAppointment,
   getAppointments,
-  getBusinesses,
+  getActiveBusinesses,
   getServices,
   Service,
   updateAppointmentStatus,
@@ -38,7 +38,7 @@ export function BusinessBrowser({ user, onBooked }: { user: PublicUser; onBooked
   const [category, setCategory] = useState('')
   const [business, setBusiness] = useState<Business | null>(null)
   const [service, setService] = useState<Service | null>(null)
-  const businesses = useMemo(() => getBusinesses(), [])
+  const businesses = useMemo(() => getActiveBusinesses(), [])
 
   if (business && service) {
     return (
@@ -155,7 +155,10 @@ function BookingView({
 }) {
   const { L, tr } = useL()
   const days = useMemo(() => getNextDays(14), [])
-  const [employeeId, setEmployeeId] = useState(business.employees[0].id)
+  // Çalışanın hizmet listesi varsa yalnızca o hizmeti verenler gösterilir
+  const staff = business.employees.filter((e) => !e.serviceIds || e.serviceIds.length === 0 || e.serviceIds.includes(service.id))
+  const staffList = staff.length > 0 ? staff : business.employees
+  const [employeeId, setEmployeeId] = useState(staffList[0].id)
   const [date, setDate] = useState(() => days.find((d) => isBusinessOpen(business.workingHours, d)) || days[0])
   const [time, setTime] = useState('')
   const [suggestion, setSuggestion] = useState<string[]>([])
@@ -178,7 +181,7 @@ function BookingView({
   const slots = getTimeSlots(options)
   const available = getAvailableTimes(options)
   const next = available.length === 0 ? findNextAvailableDay(options) : null
-  const employee = business.employees.find((e) => e.id === employeeId)!
+  const employee = staffList.find((e) => e.id === employeeId)!
 
   const choose = (t: string, full: boolean) => {
     setError('')
@@ -218,7 +221,7 @@ function BookingView({
 
       <h3 className="font-bold text-gray-900 mb-2">1. {L('Çalışan seçin', 'Choose staff')}</h3>
       <div className="flex flex-wrap gap-2 mb-6">
-        {business.employees.map((e) => (
+        {staffList.map((e) => (
           <Chip key={e.id} active={e.id === employeeId} onClick={() => { setEmployeeId(e.id); setTime(''); setSuggestion([]) }}>{e.name}</Chip>
         ))}
       </div>
@@ -319,8 +322,8 @@ export function MyAppointments({ user }: { user: PublicUser }) {
   const today = getTodayKey()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mine = useMemo(() => sortAppointments(getAppointments().filter((a) => a.customerId === user.id)), [user.id, version])
-  const upcoming = mine.filter((a) => a.status !== 'cancelled' && a.date >= today)
-  const past = mine.filter((a) => a.status === 'cancelled' || a.date < today).reverse()
+  const upcoming = mine.filter((a) => (a.status === 'pending' || a.status === 'approved') && a.date >= today)
+  const past = mine.filter((a) => !upcoming.includes(a)).reverse()
   const list = tab === 'upcoming' ? upcoming : past
 
   const cancel = (id: string) => {

@@ -8,7 +8,9 @@ export interface WorkingHours {
   days: number[] // 0 = Pazar ... 6 = Cumartesi
 }
 
-export type AppointmentStatus = 'pending' | 'approved' | 'cancelled'
+// pending: onay bekliyor, approved: onaylandı, cancelled: iptal,
+// completed: tamamlandı, noshow: müşteri gelmedi
+export type AppointmentStatus = 'pending' | 'approved' | 'cancelled' | 'completed' | 'noshow'
 
 export interface Appointment {
   id: string

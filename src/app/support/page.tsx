@@ -41,16 +41,10 @@ export default function Support() {
   // Proje henüz yayında olmadığı için iletişim bilgisi olarak proje bilgileri gösterilir
   const contactInfo = [
     {
-      titleEn: 'Project Team',
-      titleTr: 'Proje Ekibi',
-      valueEn: 'Mustafa Yancı, Mustafa Ata',
-      valueTr: 'Mustafa Yancı, Mustafa Ata',
-    },
-    {
-      titleEn: 'Advisor',
-      titleTr: 'Danışman',
-      valueEn: 'Fuat Candan',
-      valueTr: 'Fuat Candan',
+      titleEn: 'Prepared by',
+      titleTr: 'Hazırlayan',
+      valueEn: 'Mustafa Yancı',
+      valueTr: 'Mustafa Yancı',
     },
     {
       titleEn: 'University',

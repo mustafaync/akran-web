@@ -4,7 +4,7 @@
 // rastgele bir "salt" ile SHA-256 özeti (hash) olarak saklanır.
 // Gerçek sistemde bu işlemler sunucuda yapılmalıdır.
 
-export type Role = 'customer' | 'business'
+export type Role = 'customer' | 'business' | 'admin'
 
 export interface PublicUser {
   id: string
@@ -13,6 +13,7 @@ export interface PublicUser {
   phone: string
   role: Role
   businessId?: string // işletme hesabı hangi işletmenin sahibi
+  active?: boolean // false ise hesap pasif (giriş yapamaz)
 }
 
 interface StoredUser extends PublicUser {
@@ -33,6 +34,7 @@ const SESSION_KEY = 'akran-web-session'
 const DEMO_USERS: Array<PublicUser & { password: string }> = [
   { id: 'u1', name: 'Ali Yılmaz', email: 'musteri@akran.com', phone: '0532 111 22 33', role: 'customer', password: '123456' },
   { id: 'u2', name: 'Ahmet Usta', email: 'isletme@akran.com', phone: '0216 555 10 20', role: 'business', businessId: 'b1', password: '123456' },
+  { id: 'u0', name: 'Sistem Yöneticisi', email: 'yonetici@akran.com', phone: '', role: 'admin', password: '123456' },
 ]
 
 function randomId(): string {
@@ -61,7 +63,7 @@ function writeUsers(users: StoredUser[]) {
 }
 
 function toPublic(user: StoredUser): PublicUser {
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone || '', role: user.role, businessId: user.businessId }
+  return { id: user.id, name: user.name, email: user.email, phone: user.phone || '', role: user.role, businessId: user.businessId, active: user.active !== false }
 }
 
 // İlk açılışta demo hesapları (şifreleri hash'lenmiş olarak) ekler
@@ -88,7 +90,7 @@ async function ensureDemoUsers(): Promise<StoredUser[]> {
   return users
 }
 
-export type AuthError = 'invalid' | 'emailTaken'
+export type AuthError = 'invalid' | 'emailTaken' | 'disabled'
 
 export async function login(email: string, password: string): Promise<PublicUser | AuthError> {
   const users = await ensureDemoUsers()
@@ -96,6 +98,7 @@ export async function login(email: string, password: string): Promise<PublicUser
   if (!user) return 'invalid'
   const hash = await hashPassword(password, user.salt)
   if (hash !== user.passwordHash) return 'invalid'
+  if (user.active === false) return 'disabled' // yönetici hesabı pasifleştirmiş
   localStorage.setItem(SESSION_KEY, user.id)
   notifyAuthChange()
   return toPublic(user)
@@ -126,7 +129,7 @@ export function getCurrentUser(): PublicUser | null {
     const id = localStorage.getItem(SESSION_KEY)
     if (!id) return null
     const user = readUsers().find((u) => u.id === id)
-    return user ? toPublic(user) : null
+    return user && user.active !== false ? toPublic(user) : null
   } catch {
     return null
   }
@@ -142,6 +145,27 @@ export function updateProfile(id: string, data: { name: string; phone: string })
   writeUsers(users)
   notifyAuthChange()
   return toPublic(user)
+}
+
+// Sistem yöneticisi için: tüm kullanıcıları listeler
+export function getAllUsers(): PublicUser[] {
+  return readUsers().map(toPublic)
+}
+
+// Hesabı pasifleştirir / tekrar açar
+export function setUserActive(id: string, active: boolean) {
+  const users = readUsers()
+  const user = users.find((u) => u.id === id)
+  if (!user) return
+  user.active = active
+  writeUsers(users)
+}
+
+// Hesabı siler (müşteri kendi hesabını silmek isterse)
+export function deleteAccount(id: string) {
+  writeUsers(readUsers().filter((u) => u.id !== id))
+  localStorage.removeItem(SESSION_KEY)
+  notifyAuthChange()
 }
 
 // Sayfa açılışında demo hesapların hazır olmasını sağlar
