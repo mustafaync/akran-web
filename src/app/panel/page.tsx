@@ -4,16 +4,17 @@
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { BusinessBrowser, MyAppointments } from '@/components/panel/customer'
-import { BusinessAppointments, BusinessCalendar, BusinessHours, BusinessServices } from '@/components/panel/business'
+import { BusinessAppointments, BusinessCalendar, BusinessEmployees, BusinessHours, BusinessInfo, BusinessServices } from '@/components/panel/business'
+import { AdminPanel } from '@/components/panel/admin'
 import { btnDanger, btnOutline, btnPrimary, Card, inputClass, useL } from '@/components/panel/ui'
 import { BusinessOverview, CustomerOverview, NotificationsView } from '@/components/panel/overview'
-import { getCurrentUser, logout, prepareAccounts, PublicUser, updateProfile } from '@/lib/auth'
-import { Business, getBusiness, getNotifications, initializeData, resetData } from '@/lib/store'
+import { deleteAccount, getCurrentUser, logout, prepareAccounts, PublicUser, updateProfile } from '@/lib/auth'
+import { anonymizeCustomer, Business, getBusiness, getNotifications, initializeData, resetData } from '@/lib/store'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
 
-type Tab = 'overview' | 'browse' | 'mine' | 'incoming' | 'calendar' | 'services' | 'hours' | 'notifications' | 'profile'
+type Tab = 'overview' | 'browse' | 'mine' | 'incoming' | 'calendar' | 'services' | 'employees' | 'info' | 'hours' | 'admin' | 'notifications' | 'profile'
 
 export default function PanelPage() {
   const { L } = useL()
@@ -30,6 +31,7 @@ export default function PanelPage() {
       initializeData()
       const u = getCurrentUser()
       setUser(u)
+      if (u?.role === 'admin') setTab('admin')
       if (u?.role === 'business' && u.businessId) {
         setBusiness(getBusiness(u.businessId))
       }
@@ -54,13 +56,20 @@ export default function PanelPage() {
   }
 
   const tabs: Array<{ id: Tab; label: string; icon: string }> =
-    user?.role === 'business'
+    user?.role === 'admin'
+      ? [
+          { id: 'admin', label: L('Yönetim', 'Admin'), icon: '🛠️' },
+          { id: 'profile', label: L('Profil', 'Profile'), icon: '👤' },
+        ]
+      : user?.role === 'business'
       ? [
           { id: 'overview', label: L('Genel Bakış', 'Overview'), icon: '📊' },
           { id: 'incoming', label: L('Randevular', 'Appointments'), icon: '📋' },
           { id: 'calendar', label: L('Takvim', 'Calendar'), icon: '📅' },
           { id: 'services', label: L('Hizmetler', 'Services'), icon: '✂️' },
+          { id: 'employees', label: L('Çalışanlar', 'Employees'), icon: '👥' },
           { id: 'hours', label: L('Saatler', 'Hours'), icon: '🕒' },
+          { id: 'info', label: L('İşletme', 'Business'), icon: '🏪' },
           { id: 'notifications', label: L('Bildirimler', 'Notifications'), icon: '🔔' },
           { id: 'profile', label: L('Profil', 'Profile'), icon: '👤' },
         ]
@@ -88,7 +97,7 @@ export default function PanelPage() {
               <aside className="lg:w-56 flex-shrink-0">
                 <Card className="p-3 lg:sticky lg:top-24">
                   <p className="px-3 pt-1 pb-3 text-sm text-gray-500 hidden lg:block">
-                    {user.role === 'business' ? business?.name : L('Müşteri paneli', 'Customer panel')}
+                    {user.role === 'business' ? business?.name : user.role === 'admin' ? L('Yönetici paneli', 'Admin panel') : L('Müşteri paneli', 'Customer panel')}
                   </p>
                   <nav className="flex flex-wrap lg:flex-col gap-1" aria-label={L('Panel menüsü', 'Panel menu')}>
                     {tabs.map((t) => (
@@ -114,7 +123,7 @@ export default function PanelPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-black text-white rounded-xl px-5 py-3 mb-6">
                   <div className="min-w-0">
                     <p className="font-bold truncate">{user.name}</p>
-                    <p className="text-xs text-lime-300">{user.role === 'business' ? `${L('İşletme', 'Business')} · ${business?.name || ''}` : L('Müşteri', 'Customer')}</p>
+                    <p className="text-xs text-lime-300">{user.role === 'business' ? `${L('İşletme', 'Business')} · ${business?.name || ''}` : user.role === 'admin' ? L('Sistem Yöneticisi', 'Administrator') : L('Müşteri', 'Customer')}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button onClick={() => open('notifications')} className="relative px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label={L('Bildirimler', 'Notifications')}>
@@ -123,6 +132,9 @@ export default function PanelPage() {
                     <button onClick={handleLogout} className="px-3 py-1.5 rounded-lg bg-lime-400 text-black font-semibold hover:bg-lime-300 transition">{L('Çıkış', 'Sign out')}</button>
                   </div>
                 </div>
+                {tab === 'admin' && user.role === 'admin' && <AdminPanel />}
+                {business && tab === 'employees' && <BusinessEmployees business={business} onSaved={reloadBusiness} />}
+                {business && tab === 'info' && <BusinessInfo business={business} onSaved={reloadBusiness} />}
                 {tab === 'overview' && user.role === 'customer' && <CustomerOverview user={user} go={open} />}
                 {tab === 'overview' && business && <BusinessOverview user={user} business={business} go={open} />}
                 {tab === 'notifications' && <NotificationsView user={user} onRead={() => setUnread(0)} />}
@@ -167,6 +179,14 @@ function Profile({ user, onSaved, onLogout, onReset }: { user: PublicUser; onSav
     setMessage({ ok: true, text: L('Profil bilgileriniz güncellendi.', 'Your profile has been updated.') })
   }
 
+  // Müşteri hesabını siler; randevulardaki adı "Silinmiş kullanıcı" yapılır
+  const removeAccount = () => {
+    if (!window.confirm(L('Hesabınız silinsin mi? Bu işlem geri alınamaz.', 'Delete your account? This cannot be undone.'))) return
+    anonymizeCustomer(user.id)
+    deleteAccount(user.id)
+    onLogout()
+  }
+
   const reset = () => {
     if (!window.confirm(L('Tüm randevu ve hizmet değişiklikleri silinip örnek veriler yeniden yüklensin mi?', 'Delete all changes and reload the sample data?'))) return
     onReset()
@@ -183,7 +203,7 @@ function Profile({ user, onSaved, onLogout, onReset }: { user: PublicUser; onSav
         <div className="min-w-0">
           <p className="text-xl font-bold text-gray-900 break-words">{user.name}</p>
           <p className="text-gray-600 break-all">{user.email}</p>
-          <p className="text-sm font-semibold text-akran-600">{user.role === 'business' ? L('İşletme hesabı', 'Business account') : L('Müşteri hesabı', 'Customer account')}</p>
+          <p className="text-sm font-semibold text-akran-600">{user.role === 'business' ? L('İşletme hesabı', 'Business account') : user.role === 'admin' ? L('Yönetici hesabı', 'Admin account') : L('Müşteri hesabı', 'Customer account')}</p>
         </div>
       </Card>
       <form onSubmit={save} noValidate>
@@ -210,6 +230,9 @@ function Profile({ user, onSaved, onLogout, onReset }: { user: PublicUser; onSav
         <button className={`${btnOutline} flex-1`} onClick={onLogout}>{L('Çıkış Yap', 'Sign Out')}</button>
         <button className={`${btnDanger} flex-1`} onClick={reset}>{L('Demo verilerini sıfırla', 'Reset demo data')}</button>
       </div>
+      {user.role === 'customer' && (
+        <button className={`${btnDanger} w-full mt-3`} onClick={removeAccount}>{L('Hesabımı sil', 'Delete my account')}</button>
+      )}
       <p className="text-xs text-gray-500 mt-4">
         {L(
           'Not: Projede henüz sunucu olmadığı için veriler yalnızca bu tarayıcıda saklanır; mobil uygulamayla ortak değildir.',
