@@ -3,7 +3,7 @@
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { useLanguage } from '@/lib/language-context'
-import { getCurrentUser, isValidEmail, login, logout, register, PublicUser } from '@/lib/auth'
+import { getCurrentUser, isValidEmail, login, logout, prepareAccounts, register, PublicUser } from '@/lib/auth'
 import { FormEvent, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -28,7 +28,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '', passwordAgain: '' })
 
   useEffect(() => {
-    setUser(getCurrentUser())
+    prepareAccounts().then(() => setUser(getCurrentUser()))
     // Ana sayfadaki "Kayıt Ol" butonu /login/#kayit adresine gelir
     const syncHash = () => { if (window.location.hash === '#kayit') setMode('register') }
     syncHash()
@@ -90,6 +90,8 @@ export default function LoginPage() {
       setError(L('E-posta veya şifre hatalı.', 'Email or password is incorrect.'))
     } else if (result === 'disabled') {
       setError(L('Bu hesap pasif durumda. Lütfen yöneticiyle iletişime geçin.', 'This account is disabled. Please contact the administrator.'))
+    } else if (result === 'confirmEmail') {
+      setError(L('Doğrulama bağlantısı e-posta adresinize gönderildi. Bağlantıya tıkladıktan sonra giriş yapabilirsiniz.', 'A verification link was sent to your email. You can sign in after clicking it.'))
     } else if (result === 'emailTaken') {
       setError(L('Bu e-posta ile kayıtlı bir hesap zaten var.', 'An account with this email already exists.'))
     } else {
@@ -99,8 +101,8 @@ export default function LoginPage() {
     }
   }
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     setUser(null)
     setMode('login')
   }
@@ -262,8 +264,8 @@ export default function LoginPage() {
 
               <p className="text-xs text-gray-500 mt-6 text-center">
                 {L(
-                  'Not: Projede henüz sunucu olmadığı için hesaplar yalnızca bu tarayıcıda saklanır. Şifreler düz metin olarak değil, özetlenerek (SHA-256) tutulur.',
-                  'Note: The project has no server yet, so accounts are stored only in this browser. Passwords are stored as SHA-256 hashes, not plain text.'
+                  'Not: Hesaplar ortak veritabanında saklanır; aynı hesapla web sitesine ve mobil uygulamaya giriş yapabilirsiniz. Şifreler düz metin olarak saklanmaz.',
+                  'Note: Accounts are stored in a shared database; you can sign in to the website and the mobile app with the same account. Passwords are never stored as plain text.'
                 )}
               </p>
             </div>
