@@ -1,8 +1,8 @@
-// AKRAN web – basit (demo) hesap sistemi
-// Projede henüz sunucu (backend) olmadığı için hesaplar yalnızca bu tarayıcının
-// localStorage alanında tutulur. Şifreler düz metin değil, kullanıcıya özel
-// rastgele bir "salt" ile SHA-256 özeti (hash) olarak saklanır.
-// Gerçek sistemde bu işlemler sunucuda yapılmalıdır.
+// AKRAN web – hesap işlemleri (Supabase Auth)
+// Kayıt ve giriş Supabase Auth ile yapılır. Şifreler Supabase tarafında saklanır.
+// Kullanıcının adı, rolü gibi bilgiler "profiles" tablosundadır.
+
+import { supabase } from './supabase'
 
 export type Role = 'customer' | 'business' | 'admin'
 
@@ -16,165 +16,118 @@ export interface PublicUser {
   active?: boolean // false ise hesap pasif (giriş yapamaz)
 }
 
-interface StoredUser extends PublicUser {
-  salt: string
-  passwordHash: string
-}
-
-const USERS_KEY = 'akran-web-users-v2'
 // Giriş/çıkış olunca menüdeki butonun güncellenmesi için gönderilen olay
 export const AUTH_EVENT = 'akran-auth-change'
+
+let currentUser: PublicUser | null = null
+let allUsers: PublicUser[] = []
+let preparing: Promise<void> | null = null
 
 function notifyAuthChange() {
   window.dispatchEvent(new Event(AUTH_EVENT))
 }
-const SESSION_KEY = 'akran-web-session'
 
-// Mobil uygulamadaki demo hesaplarla aynı bilgiler
-const DEMO_USERS: Array<PublicUser & { password: string }> = [
-  { id: 'u1', name: 'Ali Yılmaz', email: 'musteri@akran.com', phone: '0532 111 22 33', role: 'customer', password: '123456' },
-  { id: 'u2', name: 'Ahmet Usta', email: 'isletme@akran.com', phone: '0216 555 10 20', role: 'business', businessId: 'b1', password: '123456' },
-  { id: 'u0', name: 'Sistem Yöneticisi', email: 'yonetici@akran.com', phone: '', role: 'admin', password: '123456' },
-]
-
-function randomId(): string {
-  const bytes = new Uint8Array(16)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+function toPublic(p: any): PublicUser {
+  return { id: p.id, name: p.name, email: p.email, phone: p.phone || '', role: p.role, businessId: p.business_id || undefined, active: p.active !== false }
 }
 
-export async function hashPassword(password: string, salt: string): Promise<string> {
-  const data = new TextEncoder().encode(salt + password)
-  const digest = await crypto.subtle.digest('SHA-256', data)
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
-}
-
-function readUsers(): StoredUser[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY)
-    return raw ? (JSON.parse(raw) as StoredUser[]) : []
-  } catch {
-    return []
+async function loadProfile(): Promise<PublicUser | null> {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const userId = sessionData.session?.user.id
+  if (!userId) {
+    currentUser = null
+    return null
   }
+  const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+  currentUser = data ? toPublic(data) : null
+  return currentUser
 }
 
-function writeUsers(users: StoredUser[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
-
-function toPublic(user: StoredUser): PublicUser {
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone || '', role: user.role, businessId: user.businessId, active: user.active !== false }
-}
-
-// İlk açılışta demo hesapları (şifreleri hash'lenmiş olarak) ekler
-async function ensureDemoUsers(): Promise<StoredUser[]> {
-  const users = readUsers()
-  let changed = false
-  for (const demo of DEMO_USERS) {
-    if (!users.some((u) => u.email === demo.email)) {
-      const salt = randomId()
-      users.push({
-        id: demo.id,
-        name: demo.name,
-        email: demo.email,
-        phone: demo.phone,
-        role: demo.role,
-        businessId: demo.businessId,
-        salt,
-        passwordHash: await hashPassword(demo.password, salt),
-      })
-      changed = true
-    }
-  }
-  if (changed) writeUsers(users)
-  return users
-}
-
-export type AuthError = 'invalid' | 'emailTaken' | 'disabled'
+export type AuthError = 'invalid' | 'emailTaken' | 'disabled' | 'confirmEmail'
 
 export async function login(email: string, password: string): Promise<PublicUser | AuthError> {
-  const users = await ensureDemoUsers()
-  const user = users.find((u) => u.email === email.trim().toLowerCase())
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+  if (error) return error.message.toLowerCase().includes('confirm') ? 'confirmEmail' : 'invalid'
+  const user = await loadProfile()
   if (!user) return 'invalid'
-  const hash = await hashPassword(password, user.salt)
-  if (hash !== user.passwordHash) return 'invalid'
-  if (user.active === false) return 'disabled' // yönetici hesabı pasifleştirmiş
-  localStorage.setItem(SESSION_KEY, user.id)
+  if (user.active === false) {
+    await supabase.auth.signOut()
+    currentUser = null
+    return 'disabled' // yönetici hesabı pasifleştirmiş
+  }
   notifyAuthChange()
-  return toPublic(user)
+  return user
 }
 
 export async function register(name: string, email: string, password: string, phone = ''): Promise<PublicUser | AuthError> {
-  const users = await ensureDemoUsers()
-  const normalized = email.trim().toLowerCase()
-  if (users.some((u) => u.email === normalized)) return 'emailTaken'
-  const salt = randomId()
-  const user: StoredUser = {
-    id: randomId(),
-    name: name.trim(),
-    email: normalized,
-    phone: phone.trim(),
-    role: 'customer',
-    salt,
-    passwordHash: await hashPassword(password, salt),
-  }
-  writeUsers([...users, user])
-  localStorage.setItem(SESSION_KEY, user.id)
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: { data: { name: name.trim(), phone: phone.trim() } },
+  })
+  if (error) return error.message.toLowerCase().includes('already') ? 'emailTaken' : 'invalid'
+  // Bu e-posta zaten kayıtlıysa Supabase boş "identities" listesi döndürür
+  if (data.user && data.user.identities && data.user.identities.length === 0) return 'emailTaken'
+  // E-posta doğrulaması açıksa oturum hemen açılmaz
+  if (!data.session) return 'confirmEmail'
+  const user = await loadProfile()
   notifyAuthChange()
-  return toPublic(user)
+  return user || 'invalid'
+}
+
+// Sayfa açılırken oturumu ve profili yükler (aynı anda birden fazla çağrılsa da bir kez çalışır)
+export function prepareAccounts(): Promise<void> {
+  if (!preparing) {
+    preparing = loadProfile()
+      .then(() => undefined)
+      .finally(() => {
+        preparing = null
+      })
+  }
+  return preparing
 }
 
 export function getCurrentUser(): PublicUser | null {
-  try {
-    const id = localStorage.getItem(SESSION_KEY)
-    if (!id) return null
-    const user = readUsers().find((u) => u.id === id)
-    return user && user.active !== false ? toPublic(user) : null
-  } catch {
-    return null
-  }
+  return currentUser && currentUser.active !== false ? currentUser : null
 }
 
 // Profil güncelleme (ad soyad, telefon)
-export function updateProfile(id: string, data: { name: string; phone: string }): PublicUser | null {
-  const users = readUsers()
-  const user = users.find((u) => u.id === id)
-  if (!user) return null
-  user.name = data.name.trim()
-  user.phone = data.phone.trim()
-  writeUsers(users)
+export async function updateProfile(id: string, data: { name: string; phone: string }): Promise<PublicUser | null> {
+  const { error } = await supabase.from('profiles').update({ name: data.name.trim(), phone: data.phone.trim() }).eq('id', id)
+  if (error) return null
+  const user = await loadProfile()
   notifyAuthChange()
-  return toPublic(user)
+  return user
 }
 
-// Sistem yöneticisi için: tüm kullanıcıları listeler
+// Sistem yöneticisi için: tüm kullanıcıları yükler (yönetici değilse yalnızca kendi profili gelir)
+export async function loadAllUsers() {
+  const { data } = await supabase.from('profiles').select('*').order('email')
+  allUsers = (data || []).map(toPublic)
+}
+
 export function getAllUsers(): PublicUser[] {
-  return readUsers().map(toPublic)
+  return allUsers
 }
 
 // Hesabı pasifleştirir / tekrar açar
-export function setUserActive(id: string, active: boolean) {
-  const users = readUsers()
-  const user = users.find((u) => u.id === id)
-  if (!user) return
-  user.active = active
-  writeUsers(users)
+export async function setUserActive(id: string, active: boolean) {
+  await supabase.rpc('kullanici_pasif_yap', { p_id: id, p_active: active })
+  await loadAllUsers()
 }
 
-// Hesabı siler (müşteri kendi hesabını silmek isterse)
-export function deleteAccount(id: string) {
-  writeUsers(readUsers().filter((u) => u.id !== id))
-  localStorage.removeItem(SESSION_KEY)
+// Müşteri kendi hesabını siler; randevulardaki adı "Silinmiş kullanıcı" olur
+export async function deleteAccount() {
+  await supabase.rpc('hesabimi_sil')
+  await supabase.auth.signOut()
+  currentUser = null
   notifyAuthChange()
 }
 
-// Sayfa açılışında demo hesapların hazır olmasını sağlar
-export async function prepareAccounts() {
-  await ensureDemoUsers()
-}
-
-export function logout() {
-  localStorage.removeItem(SESSION_KEY)
+export async function logout() {
+  await supabase.auth.signOut()
+  currentUser = null
+  allUsers = []
   notifyAuthChange()
 }
 
