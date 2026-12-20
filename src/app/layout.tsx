@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { LanguageProvider } from '@/lib/language-context'
+import { WhatsAppChat } from '@/components/whatsapp-chat'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({
       <body className="bg-white">
         <LanguageProvider>
           {children}
+          <WhatsAppChat />
         </LanguageProvider>
       </body>
     </html>
