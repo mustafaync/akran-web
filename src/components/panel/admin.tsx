@@ -1,9 +1,9 @@
 'use client'
 
 // Sistem yöneticisi ekranı: işletmeleri ve kullanıcıları listeler, pasifleştirir
-import { getAllUsers, PublicUser, setUserActive } from '@/lib/auth'
+import { getAllUsers, loadAllUsers, PublicUser, setUserActive } from '@/lib/auth'
 import { getAppointments, getBusinesses, setBusinessActive } from '@/lib/store'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { btnDanger, btnOutline, Card, useL } from './ui'
 
 export function AdminPanel() {
@@ -15,13 +15,17 @@ export function AdminPanel() {
   const appointmentCount = getAppointments().length
   void version
 
-  const toggleBusiness = (id: string, active: boolean) => {
-    setBusinessActive(id, !active)
+  useEffect(() => {
+    loadAllUsers().then(() => setVersion((v) => v + 1))
+  }, [])
+
+  const toggleBusiness = async (id: string, active: boolean) => {
+    await setBusinessActive(id, !active)
     setVersion((v) => v + 1)
   }
 
-  const toggleUser = (id: string, active: boolean) => {
-    setUserActive(id, !active)
+  const toggleUser = async (id: string, active: boolean) => {
+    await setUserActive(id, !active)
     setVersion((v) => v + 1)
   }
 

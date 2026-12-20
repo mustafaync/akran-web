@@ -24,9 +24,9 @@ export function BusinessAppointments({ business }: { business: Business }) {
   const count = (s: AppointmentStatus) => all.filter((a) => a.status === s).length
   const list = filter === 'all' ? all : all.filter((a) => a.status === filter)
 
-  const change = (id: string, status: AppointmentStatus) => {
+  const change = async (id: string, status: AppointmentStatus) => {
     if (status === 'cancelled' && !window.confirm(L('Randevu iptal edilsin mi?', 'Cancel this appointment?'))) return
-    updateAppointmentStatus(id, status, 'business')
+    await updateAppointmentStatus(id, status)
     setVersion((v) => v + 1)
   }
 
@@ -167,9 +167,9 @@ export function BusinessServices({ business }: { business: Business }) {
     return <ServiceForm business={business} service={editing === 'new' ? null : editing} onDone={() => { setEditing(null); setVersion((v) => v + 1) }} />
   }
 
-  const remove = (s: Service) => {
+  const remove = async (s: Service) => {
     if (!window.confirm(L(`"${s.name}" hizmeti silinsin mi?`, `Delete the service "${s.name}"?`))) return
-    deleteService(s.id)
+    await deleteService(s.id)
     setVersion((v) => v + 1)
   }
 
@@ -208,7 +208,7 @@ function ServiceForm({ business, service, onDone }: { business: Business; servic
   const [price, setPrice] = useState(service ? String(service.price) : '')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const err: Record<string, string> = {}
     if (name.trim().length < 2) err.name = L('Hizmet adı en az 2 karakter olmalı.', 'Service name must be at least 2 characters.')
@@ -216,7 +216,7 @@ function ServiceForm({ business, service, onDone }: { business: Business; servic
     if (!price || isNaN(p) || p <= 0) err.price = L('Geçerli bir fiyat girin.', 'Enter a valid price.')
     setErrors(err)
     if (Object.keys(err).length) return
-    saveService({ id: service?.id, businessId: business.id, name: name.trim(), duration, price: p })
+    await saveService({ id: service?.id, businessId: business.id, name: name.trim(), duration, price: p })
     onDone()
   }
 
@@ -263,7 +263,7 @@ export function BusinessHours({ business, onSaved }: { business: Business; onSav
     setMessage(null)
   }
 
-  const save = () => {
+  const save = async () => {
     if (timeToMinutes(end) <= timeToMinutes(start)) {
       setMessage({ ok: false, text: L('Kapanış saati açılış saatinden sonra olmalı.', 'Closing time must be after opening time.') })
       return
@@ -272,7 +272,7 @@ export function BusinessHours({ business, onSaved }: { business: Business; onSav
       setMessage({ ok: false, text: L('En az bir açık gün seçin.', 'Select at least one open day.') })
       return
     }
-    updateWorkingHours(business.id, { start, end, days })
+    await updateWorkingHours(business.id, { start, end, days })
     setMessage({ ok: true, text: L('Çalışma saatleri güncellendi.', 'Working hours updated.') })
     onSaved()
   }
@@ -337,13 +337,13 @@ export function BusinessEmployees({ business, onSaved }: { business: Business; o
     setEditId(null)
   }
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 2) {
       setMessage(L('Çalışan adı en az 2 karakter olmalı.', 'Employee name must be at least 2 characters.'))
       return
     }
-    saveEmployee(business.id, { id: editId || undefined, name: name.trim(), serviceIds: chosen })
+    await saveEmployee(business.id, { id: editId || undefined, name: name.trim(), serviceIds: chosen })
     clear()
     setMessage('')
     onSaved()
@@ -357,13 +357,13 @@ export function BusinessEmployees({ business, onSaved }: { business: Business; o
     setChosen(emp.serviceIds || [])
   }
 
-  const remove = (id: string) => {
+  const remove = async (id: string) => {
     if (business.employees.length <= 1) {
       setMessage(L('En az bir çalışan kalmalıdır.', 'At least one employee must remain.'))
       return
     }
     if (!window.confirm(L('Çalışan silinsin mi?', 'Delete this employee?'))) return
-    if (!deleteEmployee(business.id, id)) {
+    if (!(await deleteEmployee(business.id, id))) {
       setMessage(L('Bu çalışanın ileri tarihli randevuları var, silinemez.', 'This employee has upcoming appointments and cannot be deleted.'))
       return
     }
@@ -435,13 +435,13 @@ export function BusinessInfo({ business, onSaved }: { business: Business; onSave
     setMessage(null)
   }
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault()
     if (form.name.trim().length < 2) {
       setMessage({ ok: false, text: L('İşletme adı en az 2 karakter olmalı.', 'Business name must be at least 2 characters.') })
       return
     }
-    updateBusinessInfo(business.id, {
+    await updateBusinessInfo(business.id, {
       name: form.name.trim(),
       category: form.category.trim(),
       address: form.address.trim(),

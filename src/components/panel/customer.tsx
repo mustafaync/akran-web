@@ -194,9 +194,9 @@ function BookingView({
     }
   }
 
-  const confirm = () => {
+  const confirm = async () => {
     try {
-      createAppointment({ customer: user, business, service, employee, date, startTime: time })
+      await createAppointment({ customer: user, business, service, employee, date, startTime: time })
       window.alert(L('Randevu talebiniz alındı. İşletme onayladığında durumu "Onaylandı" olacaktır.', 'Your booking request was received. It will show as "Approved" once the business confirms it.'))
       onBooked()
     } catch (e) {
@@ -326,9 +326,9 @@ export function MyAppointments({ user }: { user: PublicUser }) {
   const past = mine.filter((a) => !upcoming.includes(a)).reverse()
   const list = tab === 'upcoming' ? upcoming : past
 
-  const cancel = (id: string) => {
+  const cancel = async (id: string) => {
     if (!window.confirm(L('Randevuyu iptal etmek istediğinize emin misiniz?', 'Are you sure you want to cancel this booking?'))) return
-    updateAppointmentStatus(id, 'cancelled')
+    await updateAppointmentStatus(id, 'cancelled')
     setVersion((v) => v + 1)
   }
 

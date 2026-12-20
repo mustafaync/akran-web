@@ -124,7 +124,7 @@ export function NotificationsView({ user, onRead }: { user: PublicUser; onRead: 
 
   // Sayfa açılınca bildirimler okundu sayılır (liste ilk hâliyle gösterilir)
   useEffect(() => {
-    markNotificationsRead(user)
+    markNotificationsRead()
     onRead()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
