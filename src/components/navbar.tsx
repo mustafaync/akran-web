@@ -4,7 +4,7 @@ import { useLanguage } from '@/lib/language-context'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AUTH_EVENT, getCurrentUser } from '@/lib/auth'
+import { AUTH_EVENT, getCurrentUser, prepareAccounts } from '@/lib/auth'
 import logo from '../../public/images/logo1.png'
 
 export function Navbar() {
@@ -14,7 +14,7 @@ export function Navbar() {
   // Giriş yapılmışsa butonda "Hesabım" yazar
   useEffect(() => {
     const refresh = () => setLoggedIn(getCurrentUser() !== null)
-    refresh()
+    prepareAccounts().then(refresh)
     window.addEventListener(AUTH_EVENT, refresh)
     return () => window.removeEventListener(AUTH_EVENT, refresh)
   }, [])
