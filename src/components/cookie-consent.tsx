@@ -22,7 +22,7 @@ export function CookieConsent() {
   if (!show) return null
 
   return (
-    <div className="fixed bottom-4 right-4 left-20 sm:left-auto bg-white rounded-xl p-4 shadow-lg border border-gray-200 sm:max-w-sm z-40">
+    <div className="fixed bottom-4 right-20 left-20 sm:left-auto bg-white rounded-xl p-4 shadow-lg border border-gray-200 sm:max-w-sm z-40">
       <p className="text-sm text-gray-600 mb-4">
         {t('cookie.text')}
       </p>
