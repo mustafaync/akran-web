@@ -9,7 +9,7 @@ import { AdminPanel } from '@/components/panel/admin'
 import { btnDanger, btnOutline, btnPrimary, Card, inputClass, useL } from '@/components/panel/ui'
 import { BusinessOverview, CustomerOverview, NotificationsView } from '@/components/panel/overview'
 import { deleteAccount, getCurrentUser, logout, prepareAccounts, PublicUser, updateProfile } from '@/lib/auth'
-import { anonymizeCustomer, Business, getBusiness, getNotifications, initializeData, resetData } from '@/lib/store'
+import { Business, getBusiness, getNotifications, initializeData } from '@/lib/store'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
@@ -23,12 +23,11 @@ export default function PanelPage() {
   const [user, setUser] = useState<PublicUser | null>(null)
   const [business, setBusiness] = useState<Business | null>(null)
   const [tab, setTab] = useState<Tab>('overview')
-  const [refresh, setRefresh] = useState(0)
+  const [refresh] = useState(0)
   const [unread, setUnread] = useState(0)
 
   useEffect(() => {
-    prepareAccounts().then(() => {
-      initializeData()
+    prepareAccounts().then(initializeData).then(() => {
       const u = getCurrentUser()
       setUser(u)
       if (u?.role === 'admin') setTab('admin')
@@ -43,8 +42,16 @@ export default function PanelPage() {
     })
   }, [])
 
-  // Sekme değişince okunmamış bildirim sayısını güncelle
-  const open = (t: Tab) => {
+  // Başka cihazdan yapılan değişiklikler görünsün diye veriler arada bir yenilenir
+  useEffect(() => {
+    const timer = setInterval(() => { initializeData() }, 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Sekme değişince verileri yenile ve okunmamış bildirim sayısını güncelle
+  const open = async (t: Tab) => {
+    await initializeData()
+    reloadBusiness()
     setTab(t)
     if (user) setUnread(getNotifications(user).filter((n) => !n.read).length)
   }
@@ -53,8 +60,8 @@ export default function PanelPage() {
     if (user?.businessId) setBusiness(getBusiness(user.businessId))
   }
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     router.push('/login/')
   }
 
@@ -152,7 +159,6 @@ export default function PanelPage() {
                     user={user}
                     onSaved={setUser}
                     onLogout={handleLogout}
-                    onReset={() => { resetData(); reloadBusiness(); setRefresh((r) => r + 1) }}
                   />
                 )}
               </section>
@@ -165,35 +171,28 @@ export default function PanelPage() {
   )
 }
 
-function Profile({ user, onSaved, onLogout, onReset }: { user: PublicUser; onSaved: (u: PublicUser) => void; onLogout: () => void; onReset: () => void }) {
+function Profile({ user, onSaved, onLogout }: { user: PublicUser; onSaved: (u: PublicUser) => void; onLogout: () => void }) {
   const { L } = useL()
   const [name, setName] = useState(user.name)
   const [phone, setPhone] = useState(user.phone)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 3) {
       setMessage({ ok: false, text: L('Ad soyad en az 3 karakter olmalı.', 'Full name must be at least 3 characters.') })
       return
     }
-    const updated = updateProfile(user.id, { name, phone })
+    const updated = await updateProfile(user.id, { name, phone })
     if (updated) onSaved(updated)
-    setMessage({ ok: true, text: L('Profil bilgileriniz güncellendi.', 'Your profile has been updated.') })
+    setMessage(updated ? { ok: true, text: L('Profil bilgileriniz güncellendi.', 'Your profile has been updated.') } : { ok: false, text: L('Profil güncellenemedi.', 'Profile could not be updated.') })
   }
 
   // Müşteri hesabını siler; randevulardaki adı "Silinmiş kullanıcı" yapılır
-  const removeAccount = () => {
+  const removeAccount = async () => {
     if (!window.confirm(L('Hesabınız silinsin mi? Bu işlem geri alınamaz.', 'Delete your account? This cannot be undone.'))) return
-    anonymizeCustomer(user.id)
-    deleteAccount(user.id)
+    await deleteAccount()
     onLogout()
-  }
-
-  const reset = () => {
-    if (!window.confirm(L('Tüm randevu ve hizmet değişiklikleri silinip örnek veriler yeniden yüklensin mi?', 'Delete all changes and reload the sample data?'))) return
-    onReset()
-    setMessage({ ok: true, text: L('Demo verileri sıfırlandı.', 'Demo data has been reset.') })
   }
 
   return (
@@ -231,15 +230,14 @@ function Profile({ user, onSaved, onLogout, onReset }: { user: PublicUser; onSav
       </form>
       <div className="flex flex-col sm:flex-row gap-3">
         <button className={`${btnOutline} flex-1`} onClick={onLogout}>{L('Çıkış Yap', 'Sign Out')}</button>
-        <button className={`${btnDanger} flex-1`} onClick={reset}>{L('Demo verilerini sıfırla', 'Reset demo data')}</button>
       </div>
       {user.role === 'customer' && (
         <button className={`${btnDanger} w-full mt-3`} onClick={removeAccount}>{L('Hesabımı sil', 'Delete my account')}</button>
       )}
       <p className="text-xs text-gray-500 mt-4">
         {L(
-          'Not: Projede henüz sunucu olmadığı için veriler yalnızca bu tarayıcıda saklanır; mobil uygulamayla ortak değildir.',
-          'Note: The project has no server yet, so data is stored only in this browser and is not shared with the mobile app.'
+          'Not: Verileriniz ortak veritabanında saklanır; web ve mobil uygulamada aynıdır.',
+          'Note: Your data is stored in a shared database and is the same on the web and in the mobile app.'
         )}
       </p>
     </div>
