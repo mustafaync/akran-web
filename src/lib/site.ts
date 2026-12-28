@@ -55,7 +55,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Aynı saate iki randevu alınabilir mi?', a: 'Aynı çalışan için zamanı çakışan iki randevu veritabanı seviyesinde engellenir. Eş zamanlı isteklerde de kural geçerlidir.' },
   { q: 'Randevumu nasıl iptal ederim?', a: 'Giriş yaptıktan sonra müşteri panelindeki Randevularım bölümünden iptal edebilirsiniz.' },
   { q: 'E-posta doğrulaması neden var?', a: 'Hesapların gerçek e-posta adresleriyle açılması için kayıttan sonra e-postanıza bir doğrulama bağlantısı gönderilir.' },
-  { q: 'İşletmemi nasıl eklerim?', a: 'İşletme hesabı kaydı şu anda yönetici onayıyla açılmaktadır. İletişim sayfasından bize ulaşabilirsiniz.' },
+  { q: 'İşletmemi nasıl eklerim?', a: 'Kayıt sayfasında “İşletme hesabı”nı seçip işletme adınızı, kategorinizi ve adresinizi girerek hesap açabilirsiniz. E-posta doğrulamasından sonra panelden hizmetlerinizi, çalışanlarınızı ve çalışma saatlerinizi ekleyebilirsiniz.' },
   { q: 'WhatsApp ve SMS hatırlatması var mı?', a: 'Henüz yok. Site içi bildirimler vardır; WhatsApp ve SMS gibi harici servisler için API anahtarı ve onay gerektiği için bu özellikler yayında değildir.' },
 ]
 

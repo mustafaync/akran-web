@@ -1,28 +1,28 @@
-'use client'
-
 import { Navbar } from '@/components/navbar'
 import { Hero } from '@/components/hero'
-import { HowItWorks } from '@/components/how-it-works'
-import { Advantages, Audience, FaqSection, PricingNote, QrSection, Sectors } from '@/components/home-sections'
+import { Closing, Control, FaqSection, QrSection, Sectors, Story, Why } from '@/components/home-sections'
 import { Footer } from '@/components/footer'
 import { CookieConsent } from '@/components/cookie-consent'
 import { LiveChat } from '@/components/live-chat'
+import { MotionRoot } from '@/components/home/motion'
 
 export default function Home() {
   return (
-    <main>
-      <Navbar />
-      <Hero />
-      <Advantages />
-      <HowItWorks />
-      <Audience />
-      <QrSection />
-      <Sectors />
-      <PricingNote />
-      <FaqSection />
-      <Footer />
-      <CookieConsent />
-      <LiveChat />
-    </main>
+    <MotionRoot>
+      <main className="overflow-x-clip">
+        <Navbar />
+        <Hero />
+        <Story />
+        <Control />
+        <QrSection />
+        <Sectors />
+        <Why />
+        <FaqSection />
+        <Closing />
+        <Footer />
+        <CookieConsent />
+        <LiveChat />
+      </main>
+    </MotionRoot>
   )
 }
