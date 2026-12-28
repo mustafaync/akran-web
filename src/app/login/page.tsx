@@ -153,14 +153,6 @@ export default function LoginPage() {
               >
                 {L('Panele Git', 'Go to Panel')}
               </Link>
-              <a
-                href="https://mustafaync.github.io/akran-mobil/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full text-center py-3 rounded-lg font-semibold border border-akran-600 text-akran-700 hover:bg-akran-50 transition mb-3"
-              >
-                {L('Mobil Uygulamayı Tarayıcıda Aç', 'Open the Mobile App in Browser')}
-              </a>
               <button
                 onClick={handleLogout}
                 className="w-full py-3 rounded-lg font-semibold border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
