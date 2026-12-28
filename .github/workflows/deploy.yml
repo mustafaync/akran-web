@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *' # her gün yeniden derlenir; yeni işletme sayfaları ve sitemap güncellenir
 
 permissions:
   contents: read
