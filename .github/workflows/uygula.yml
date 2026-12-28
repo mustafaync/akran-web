@@ -1,0 +1,27 @@
+# Tek seferlik: yüklenen paketi (guncelleme-paketi.tar.gz) açar, depoya işler ve siteyi yeniden yayınlar.
+name: Paketi uygula
+on:
+  push:
+    paths: ['guncelleme-paketi.tar.gz']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  uygula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paketi aç
+        run: |
+          test -f guncelleme-paketi.tar.gz || exit 0
+          tar xzf guncelleme-paketi.tar.gz
+          rm guncelleme-paketi.tar.gz
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Web sitesi güncellemesi: yeni ana sayfa, işletme sayfaları, SEO" || exit 0
+          git push
+          gh workflow run deploy.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
