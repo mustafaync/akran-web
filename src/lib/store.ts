@@ -80,13 +80,19 @@ function toAppointment(r: any): Appointment {
 }
 
 // Tüm verileri veritabanından yeniler. Giriş yapılmamışsa yalnızca herkese açık veriler gelir.
-export async function loadData() {
-  const [b, e, s] = await Promise.all([
-    supabase.from('businesses').select('*').order('id'),
-    supabase.from('employees').select('*').order('id'),
-    supabase.from('services').select('*').order('id'),
-  ])
-  if (b.error || e.error || s.error) return
+// Veriler çekilirse true, veritabanına ulaşılamazsa false döner (ekranlar bu durumda hata gösterir)
+export async function loadData(): Promise<boolean> {
+  let b, e, s
+  try {
+    ;[b, e, s] = await Promise.all([
+      supabase.from('businesses').select('*').order('id'),
+      supabase.from('employees').select('*').order('id'),
+      supabase.from('services').select('*').order('id'),
+    ])
+  } catch {
+    return false
+  }
+  if (b.error || e.error || s.error) return false
   businesses = (b.data || []).map((r) => ({
     id: r.id,
     name: r.name,
@@ -107,7 +113,7 @@ export async function loadData() {
   if (!session.session) {
     appointments = []
     notifications = []
-    return
+    return true
   }
   const own = await supabase.from('appointments').select('*')
   const list = (own.data || []).map(toAppointment)
@@ -133,6 +139,7 @@ export async function loadData() {
     createdAt: r.created_at,
     read: r.read,
   }))
+  return true
 }
 
 // Eski adıyla da çağrılabilsin diye

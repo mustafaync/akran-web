@@ -12,6 +12,7 @@ const FAV_KEY = 'akran-favoriler'
 export function Discover() {
   const [list, setList] = useState<Business[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
@@ -21,8 +22,19 @@ export function Discover() {
 
   useEffect(() => {
     try { setFavs(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')) } catch { setFavs([]) }
-    initializeData().then(() => { setList(getActiveBusinesses()); setLoaded(true) })
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const load = () => {
+    setLoaded(false)
+    setFailed(false)
+    initializeData().then((ok) => {
+      if (ok) setList(getActiveBusinesses())
+      setFailed(!ok)
+      setLoaded(true)
+    })
+  }
 
   const toggleFav = (id: string) => {
     const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id]
@@ -68,7 +80,14 @@ export function Discover() {
         <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={openNow} onChange={(e) => setOpenNow(e.target.checked)} /> Şu anda açık olanlar</label>
 
         {!loaded && <div className="mt-8 grid md:grid-cols-2 gap-5">{[0, 1, 2, 3].map((i) => <div key={i} className="h-44 rounded-2xl bg-gray-100 animate-pulse" />)}</div>}
-        {loaded && shown.length === 0 && <p className="mt-10 text-center text-gray-600">Aramaya uygun işletme bulunamadı.</p>}
+        {loaded && failed && (
+          <div role="alert" className="mt-10 rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+            <p className="font-bold text-red-800">Veritabanına şu anda ulaşılamıyor.</p>
+            <p className="text-sm text-red-700 mt-1">İşletme listesi yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</p>
+            <button onClick={load} className="mt-4 px-5 py-2 rounded-xl bg-black text-white font-semibold">Tekrar dene</button>
+          </div>
+        )}
+        {loaded && !failed && shown.length === 0 && <p className="mt-10 text-center text-gray-600">Aramaya uygun işletme bulunamadı.</p>}
         <div className="mt-8 grid md:grid-cols-2 gap-5">
           {shown.map((b) => {
             const p = minPrice(b)

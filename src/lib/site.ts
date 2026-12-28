@@ -1,5 +1,5 @@
 // Site genelinde kullanılan sabit bilgiler ve içerik verileri.
-export const SITE_URL = 'https://mustafaync.github.io/akran-web'
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mustafaync.github.io/akran-web').replace(/\/$/, '')
 export const BASE_PATH = process.env.PAGES_BASE_PATH || ''
 export const SUPABASE_REST = 'https://ansygndkzjrvrjuxiloc.supabase.co/rest/v1'
 export const SUPABASE_KEY = 'sb_publishable_oUES1vA9K5M4JUUWjkuqKA_D_m4hpx-'

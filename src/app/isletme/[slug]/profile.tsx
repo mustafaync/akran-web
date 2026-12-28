@@ -14,10 +14,15 @@ export function Profile({ slug }: { slug: string }) {
   const [biz, setBiz] = useState<Business | null>(null)
   const [services, setServices] = useState<Service[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [tick, setTick] = useState(0)
   const [next, setNext] = useState('')
 
   useEffect(() => {
-    initializeData().then(() => {
+    setLoaded(false)
+    setFailed(false)
+    initializeData().then((ok) => {
+      if (!ok) { setFailed(true); setLoaded(true); return }
       const b = getActiveBusinesses().find((x) => slugify(x.name) === slug) || null
       setBiz(b)
       if (b) {
@@ -31,7 +36,7 @@ export function Profile({ slug }: { slug: string }) {
       }
       setLoaded(true)
     })
-  }, [slug])
+  }, [slug, tick])
 
   const url = `${SITE_URL}/isletme/${slug}/`
   const share = async () => {
@@ -40,6 +45,7 @@ export function Profile({ slug }: { slug: string }) {
   }
 
   if (!loaded) return <Shell><div className="max-w-5xl mx-auto px-4 py-20"><div className="h-10 w-1/2 bg-gray-200 rounded animate-pulse" /><div className="h-40 mt-6 bg-gray-100 rounded-2xl animate-pulse" /></div></Shell>
+  if (failed) return <Shell><div role="alert" className="max-w-3xl mx-auto px-4 py-24 text-center"><h1 className="text-2xl font-black">Veritabanına şu anda ulaşılamıyor</h1><p className="mt-3 text-gray-600">İşletme bilgileri yüklenemedi.</p><button onClick={() => setTick(tick + 1)} className="mt-6 px-6 py-3 rounded-xl bg-black text-white font-bold">Tekrar dene</button></div></Shell>
   if (!biz) return <Shell><div className="max-w-3xl mx-auto px-4 py-24 text-center"><h1 className="text-3xl font-black">İşletme bulunamadı</h1><p className="mt-3 text-gray-600">Bu işletme yayında olmayabilir.</p><Link href="/isletmeler/" className="mt-6 inline-block px-6 py-3 rounded-xl bg-lime-400 font-bold">İşletmelere dön</Link></div></Shell>
 
   const wh = biz.workingHours
