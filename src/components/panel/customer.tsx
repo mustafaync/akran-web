@@ -27,7 +27,7 @@ import {
   Service,
   updateAppointmentStatus,
 } from '@/lib/store'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppointmentCard, btnDanger, btnOutline, btnPrimary, Card, Chip, Empty, inputClass, useL } from './ui'
 
 const CATEGORIES = ['Berber', 'Kuaför', 'Güzellik Salonu']
@@ -39,6 +39,13 @@ export function BusinessBrowser({ user, onBooked }: { user: PublicUser; onBooked
   const [business, setBusiness] = useState<Business | null>(null)
   const [service, setService] = useState<Service | null>(null)
   const businesses = useMemo(() => getActiveBusinesses(), [])
+
+  // İşletme sayfasından gelen /panel/?isletme=ID bağlantısında işletme otomatik açılır
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('isletme')
+    const found = id ? businesses.find((b) => b.id === id) : null
+    if (found) setBusiness(found)
+  }, [businesses])
 
   if (business && service) {
     return (

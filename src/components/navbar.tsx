@@ -5,11 +5,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AUTH_EVENT, getCurrentUser, prepareAccounts } from '@/lib/auth'
+import { NAV } from '@/lib/site'
 import logo from '../../public/images/logo1.png'
 
 export function Navbar() {
   const { language, setLanguage, t } = useLanguage()
   const [loggedIn, setLoggedIn] = useState(false)
+  const [menu, setMenu] = useState(false)
 
   // Giriş yapılmışsa butonda "Hesabım" yazar
   useEffect(() => {
@@ -40,22 +42,10 @@ export function Navbar() {
           </Link>
 
           {/* Menu Items */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/#solutions" className="text-gray-700 hover:text-lime-500 transition font-medium">
-              {t('nav.solutions')}
-            </Link>
-            <Link href="/#security" className="text-gray-700 hover:text-lime-500 transition font-medium">
-              {t('nav.security')}
-            </Link>
-            <Link href="/#pricing" className="text-gray-700 hover:text-lime-500 transition font-medium">
-              {t('nav.pricing')}
-            </Link>
-            <Link href="/blog/" className="text-gray-700 hover:text-lime-500 transition font-medium">
-              {t('nav.blog')}
-            </Link>
-            <Link href="/support/" className="text-gray-700 hover:text-lime-500 transition font-medium">
-              {t('nav.faq')}
-            </Link>
+          <div className="hidden lg:flex items-center gap-5 text-sm">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className="text-gray-700 hover:text-lime-500 transition font-medium">{n.label}</Link>
+            ))}
           </div>
 
           {/* Language Switcher and Login */}
@@ -74,6 +64,7 @@ export function Navbar() {
                 {t('nav.register')}
               </Link>
             )}
+            <button onClick={() => setMenu(!menu)} aria-label="Menü" aria-expanded={menu} className="lg:hidden px-2 py-1 text-2xl leading-none">{menu ? '✕' : '☰'}</button>
             <button
               onClick={() => setLanguage('en')}
               className={`px-2 sm:px-3 py-1 rounded-lg transition ${
@@ -96,6 +87,12 @@ export function Navbar() {
             </button>
           </div>
         </div>
+        {menu && (
+          <div className="lg:hidden pb-4 grid gap-1 border-t border-gray-100 pt-2">
+            {NAV.map((n) => <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="px-2 py-2 rounded-lg text-gray-800 font-medium hover:bg-gray-50">{n.label}</Link>)}
+            {!loggedIn && <Link href="/login/#kayit" onClick={() => setMenu(false)} className="px-2 py-2 rounded-lg bg-lime-400 font-semibold text-center">Ücretsiz Başla</Link>}
+          </div>
+        )}
       </div>
     </nav>
   )

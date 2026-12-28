@@ -32,7 +32,7 @@ export default function PanelPage() {
       setUser(u)
       if (u?.role === 'admin') setTab('admin')
       // Sohbet asistanından gelen bağlantılar: /panel/#randevu-al, /panel/#randevularim
-      if (u?.role === 'customer' && window.location.hash === '#randevu-al') setTab('browse')
+      if (u?.role === 'customer' && (window.location.hash === '#randevu-al' || window.location.search.includes('isletme='))) setTab('browse')
       if (u?.role === 'customer' && window.location.hash === '#randevularim') setTab('mine')
       if (u?.role === 'business' && u.businessId) {
         setBusiness(getBusiness(u.businessId))

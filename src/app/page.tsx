@@ -2,12 +2,9 @@
 
 import { Navbar } from '@/components/navbar'
 import { Hero } from '@/components/hero'
-import { Features } from '@/components/features'
 import { HowItWorks } from '@/components/how-it-works'
-import { Pricing } from '@/components/pricing'
-import { Trust } from '@/components/trust'
+import { Advantages, Audience, FaqSection, PricingNote, QrSection, Sectors } from '@/components/home-sections'
 import { CTA } from '@/components/cta'
-import { Newsletter } from '@/components/newsletter'
 import { Footer } from '@/components/footer'
 import { CookieConsent } from '@/components/cookie-consent'
 import { LiveChat } from '@/components/live-chat'
@@ -17,12 +14,14 @@ export default function Home() {
     <main>
       <Navbar />
       <Hero />
-      <Features />
+      <Advantages />
       <HowItWorks />
-      <Pricing />
-      <Trust />
+      <Audience />
+      <QrSection />
+      <Sectors />
+      <PricingNote />
+      <FaqSection />
       <CTA />
-      <Newsletter />
       <Footer />
       <CookieConsent />
       <LiveChat />
