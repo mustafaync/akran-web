@@ -30,7 +30,7 @@ export function Discover() {
     setLoaded(false)
     setFailed(false)
     initializeData().then((ok) => {
-      if (ok) setList(getActiveBusinesses())
+      if (ok) setList(getActiveBusinesses().filter((b) => getServices(b.id).length > 0))
       setFailed(!ok)
       setLoaded(true)
     })

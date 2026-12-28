@@ -5,6 +5,8 @@ import { PublicUser } from '@/lib/auth'
 import { addDays, formatDateLong, getTodayKey, sortAppointments } from '@/lib/booking'
 import { AppNotification, Business, getAppointments, getNotifications, getServices, markNotificationsRead } from '@/lib/store'
 import { useEffect, useState } from 'react'
+import { QrBox } from '@/components/qr-box'
+import { SITE_URL, slugify } from '@/lib/site'
 import { AppointmentCard, btnOutline, btnPrimary, Card, Empty, useL } from './ui'
 
 function Stat({ label, value, accent }: { label: string; value: number | string; accent?: boolean }) {
@@ -68,6 +70,12 @@ export function BusinessOverview({ user, business, go }: { user: PublicUser; bus
     <div>
       <h2 className="text-2xl font-bold text-gray-900 mb-1">{business.name}</h2>
       <p className="text-gray-600 mb-6">{formatDateLong(today, tr)}</p>
+      <Card className="mb-6">
+        <p className="font-bold text-gray-900">{L('İşletme sayfanız ve QR kodunuz', 'Your business page and QR code')}</p>
+        <p className="text-sm text-gray-600 mt-1 break-all">{`${SITE_URL}/isletme/${slugify(business.name)}/`}</p>
+        <p className="text-xs text-gray-500 mt-1">{getServices(business.id).length === 0 ? L('Müşterilerin sizi görmesi için en az bir hizmet ekleyin.', 'Add at least one service so customers can find you.') : L('Müşterilerle paylaşabilirsiniz.', 'Share it with your customers.')}</p>
+        <div className="mt-3"><QrBox url={`${SITE_URL}/isletme/${slugify(business.name)}/`} name={slugify(business.name)} /></div>
+      </Card>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <Stat label={L('Bugünkü randevu', "Today's appointments")} value={todayList.length} accent />
         <Stat label={L('Onay bekleyen', 'Pending')} value={pending.length} />

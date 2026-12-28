@@ -59,11 +59,27 @@ export async function login(email: string, password: string): Promise<PublicUser
   return user
 }
 
-export async function register(name: string, email: string, password: string, phone = ''): Promise<PublicUser | AuthError> {
+export interface BusinessSignup {
+  name: string
+  category: string
+  address: string
+}
+
+// business verilirse hesap işletme hesabı olarak açılır (işletme kaydı veritabanı tetikleyicisi ile oluşur)
+export async function register(name: string, email: string, password: string, phone = '', business?: BusinessSignup): Promise<PublicUser | AuthError> {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
-    options: { data: { name: name.trim(), phone: phone.trim() } },
+    options: {
+      data: {
+        name: name.trim(),
+        phone: phone.trim(),
+        ...(business
+          ? { account_type: 'business', business_name: business.name.trim(), business_category: business.category, business_address: business.address.trim() }
+          : {}),
+      },
+      emailRedirectTo: typeof window !== 'undefined' ? window.location.origin + (process.env.PAGES_BASE_PATH || '') + '/login/' : undefined,
+    },
   })
   if (error) return error.message.toLowerCase().includes('already') ? 'emailTaken' : 'invalid'
   // Bu e-posta zaten kayıtlıysa Supabase boş "identities" listesi döndürür

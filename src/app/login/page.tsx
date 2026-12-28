@@ -25,7 +25,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [form, setForm] = useState({ name: '', email: '', password: '', passwordAgain: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', passwordAgain: '', phone: '', businessName: '', category: 'Berber', address: '' })
+  const [isBusiness, setIsBusiness] = useState(false)
 
   useEffect(() => {
     prepareAccounts().then(() => setUser(getCurrentUser()))
@@ -49,12 +50,6 @@ export default function LoginPage() {
     setFieldErrors({})
   }
 
-  const fillDemo = (email: string) => {
-    setMode('login')
-    setForm({ name: '', email, password: '123456', passwordAgain: '' })
-    setFieldErrors({})
-    setError('')
-  }
 
   const validate = () => {
     const errors: Record<string, string> = {}
@@ -66,6 +61,9 @@ export default function LoginPage() {
     }
     if (mode === 'login' && !form.password) {
       errors.password = L('Şifrenizi girin.', 'Enter your password.')
+    }
+    if (mode === 'register' && isBusiness && form.businessName.trim().length < 2) {
+      errors.businessName = L('İşletme adını girin.', 'Enter the business name.')
     }
     if (mode === 'register' && form.password.length < 6) {
       errors.password = L('Şifre en az 6 karakter olmalı.', 'Password must be at least 6 characters.')
@@ -84,7 +82,7 @@ export default function LoginPage() {
     const result =
       mode === 'login'
         ? await login(form.email, form.password)
-        : await register(form.name, form.email, form.password)
+        : await register(form.name, form.email, form.password, form.phone, isBusiness ? { name: form.businessName, category: form.category, address: form.address } : undefined)
     setBusy(false)
     if (result === 'invalid') {
       setError(L('E-posta veya şifre hatalı.', 'Email or password is incorrect.'))
@@ -96,7 +94,7 @@ export default function LoginPage() {
       setError(L('Bu e-posta ile kayıtlı bir hesap zaten var.', 'An account with this email already exists.'))
     } else {
       setUser(result)
-      setForm({ name: '', email: '', password: '', passwordAgain: '' })
+      setForm({ name: '', email: '', password: '', passwordAgain: '', phone: '', businessName: '', category: 'Berber', address: '' })
       router.push('/panel/') // giriş sonrası web paneline yönlendir
     }
   }
@@ -189,6 +187,16 @@ export default function LoginPage() {
 
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {mode === 'register' && (
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={L('Hesap türü', 'Account type')}>
+                    {[false, true].map((b) => (
+                      <button key={String(b)} type="button" role="radio" aria-checked={isBusiness === b} onClick={() => setIsBusiness(b)}
+                        className={`px-3 py-2 rounded-lg border font-semibold ${isBusiness === b ? 'border-lime-500 bg-lime-50' : 'border-gray-300'}`}>
+                        {b ? L('İşletme hesabı', 'Business') : L('Müşteri hesabı', 'Customer')}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {mode === 'register' && (
                   <div>
                     <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
                       {L('Ad Soyad', 'Full Name')}
@@ -197,6 +205,29 @@ export default function LoginPage() {
                       onChange={(e) => update('name', e.target.value)}
                       placeholder={L('Adınız Soyadınız', 'Your full name')} className={fieldClass('name')} />
                     {fieldErrors.name && <p className="text-sm text-red-600 mt-1">{fieldErrors.name}</p>}
+                  </div>
+                )}
+                {mode === 'register' && isBusiness && (
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="businessName" className="block text-sm font-semibold text-gray-900 mb-2">{L('İşletme adı', 'Business name')}</label>
+                      <input id="businessName" type="text" value={form.businessName} onChange={(e) => update('businessName', e.target.value)} className={fieldClass('businessName')} />
+                      {fieldErrors.businessName && <p className="text-sm text-red-600 mt-1">{fieldErrors.businessName}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="category" className="block text-sm font-semibold text-gray-900 mb-2">{L('Kategori', 'Category')}</label>
+                      <select id="category" value={form.category} onChange={(e) => update('category', e.target.value)} className={fieldClass('category')}>
+                        {['Berber', 'Kuaför', 'Güzellik Salonu', 'Nail Art', 'Spa ve Masaj', 'Oto Yıkama', 'Oto Bakım', 'Spor Eğitmeni', 'Fotoğraf Stüdyosu', 'Danışmanlık', 'Özel Ders'].map((c) => <option key={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="address" className="block text-sm font-semibold text-gray-900 mb-2">{L('Adres (semt / il)', 'Address')}</label>
+                      <input id="address" type="text" value={form.address} onChange={(e) => update('address', e.target.value)} className={fieldClass('address')} />
+                    </div>
+                    <div>
+                      <label htmlFor="phone" className="block text-sm font-semibold text-gray-900 mb-2">{L('Telefon', 'Phone')}</label>
+                      <input id="phone" type="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} className={fieldClass('phone')} />
+                    </div>
                   </div>
                 )}
                 <div>
@@ -244,23 +275,6 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              {mode === 'login' && (
-                <div className="mt-6 p-4 bg-akran-50 border border-akran-200 rounded-lg">
-                  <p className="text-sm font-semibold text-gray-900 mb-3 text-center">
-                    {L('Demo hesaplar (şifre: 123456)', 'Demo accounts (password: 123456)')}
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button type="button" onClick={() => fillDemo('musteri@akran.com')}
-                      className="py-2 rounded-lg border border-akran-600 text-akran-700 font-semibold hover:bg-white transition">
-                      {L('Müşteri', 'Customer')}
-                    </button>
-                    <button type="button" onClick={() => fillDemo('isletme@akran.com')}
-                      className="py-2 rounded-lg border border-akran-600 text-akran-700 font-semibold hover:bg-white transition">
-                      {L('İşletme', 'Business')}
-                    </button>
-                  </div>
-                </div>
-              )}
 
               <p className="text-xs text-gray-500 mt-6 text-center">
                 {L(
